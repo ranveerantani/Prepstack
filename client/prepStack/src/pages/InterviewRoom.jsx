@@ -348,7 +348,7 @@ const InterviewRoom = () => {
 
   const timePct = Math.max(0, Math.min(1, timeLeft / TOTAL_SECONDS));
   const timerColor =
-    timePct > 0.5 ? "#5B8DEF" : timePct > 0.2 ? "#F5A623" : "#FB7185";
+    timePct > 0.5 ? "#E07B53" : timePct > 0.2 ? "#F0B452" : "#EE7A83";
   const ringRadius = 17;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - timePct);
@@ -385,38 +385,38 @@ const InterviewRoom = () => {
 
   function renderSessionHeader() {
     return (
-      <div className="flex items-center justify-between px-6 py-3.5 border-b border-white/[0.06] bg-[#0b1221] shrink-0">
+      <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#f5f0e8]/[0.07] bg-[#161513] shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-[#5B8DEF]/15 border border-[#5B8DEF]/25 flex items-center justify-center">
-            <span className="w-2 h-2 rounded-full bg-[#5B8DEF]" />
+          <div className="w-9 h-9 rounded-xl bg-[#c85a32]/15 border border-[#e07b53]/30 flex items-center justify-center">
+            <span className="w-2 h-2 rounded-full bg-[#e07b53]" />
           </div>
           <div>
             <h2
-              className="text-[17px] font-semibold tracking-tight text-white leading-tight"
+              className="text-[17px] font-semibold tracking-tight text-[#f5f2ec] leading-tight"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               {sessionTitle}
             </h2>
             <div className="flex items-center gap-2 mt-0.5">
               <span
-                className="text-[10.5px] font-medium text-slate-500 tracking-wide"
+                className="text-[10.5px] font-medium text-[#888278] tracking-wide"
                 style={{ fontFamily: "'JetBrains Mono', monospace" }}
               >
                 {interviewId.slice(0, 8).toUpperCase()}
               </span>
-              <span className="w-1 h-1 rounded-full bg-slate-600" />
+              <span className="w-1 h-1 rounded-full bg-[#6d675f]" />
               <span
                 className={`flex items-center gap-1.5 text-[10.5px] font-semibold ${
                   connectionStatus === "Connected"
-                    ? "text-emerald-400"
-                    : "text-amber-400"
+                    ? "text-[#52c894]"
+                    : "text-[#f0b452]"
                 }`}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     connectionStatus === "Connected"
-                      ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]"
-                      : "bg-amber-400 animate-pulse shadow-[0_0_6px_rgba(245,166,35,0.7)]"
+                      ? "bg-[#52c894] shadow-[0_0_6px_rgba(52,168,118,0.7)]"
+                      : "bg-[#f0b452] animate-pulse shadow-[0_0_6px_rgba(223,154,50,0.7)]"
                   }`}
                 />
                 {connectionStatus}
@@ -426,7 +426,7 @@ const InterviewRoom = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider">
+          <span className="text-[10.5px] font-semibold text-[#888278] uppercase tracking-wider">
             Time Left
           </span>
           <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
@@ -436,7 +436,7 @@ const InterviewRoom = () => {
                 cy="20"
                 r={ringRadius}
                 fill="none"
-                stroke="rgba(255,255,255,0.08)"
+                stroke="rgba(245,240,232,0.08)"
                 strokeWidth="3"
               />
               <circle
@@ -475,12 +475,12 @@ const InterviewRoom = () => {
   if (isCategoryLoading) {
     return (
       <div
-        className="flex h-screen w-full items-center justify-center bg-[#070B14]"
+        className="flex h-screen w-full items-center justify-center bg-[#111110]"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
         <div className="flex flex-col items-center gap-4">
-          <span className="w-10 h-10 rounded-full border-2 border-[#5B8DEF]/40 border-t-[#5B8DEF] animate-spin" />
-          <p className="text-slate-500 text-sm">
+          <span className="ps-spinner" />
+          <p className="text-[#a8a298] text-sm">
             Setting up your interview room…
           </p>
         </div>
@@ -491,7 +491,6 @@ const InterviewRoom = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
         @keyframes ivPulseRing {
           0% { transform: scale(0.9); opacity: 0.8; }
           70% { transform: scale(1.6); opacity: 0; }
@@ -502,27 +501,27 @@ const InterviewRoom = () => {
           from { opacity: 0; transform: translateY(6px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .iv-msg-in { animation: ivMsgIn 0.25s ease-out; }
+        .iv-msg-in { animation: ivMsgIn 0.2s ease-out; }
         @keyframes ivEndIn {
           from { opacity: 0; transform: scale(0.96); }
           to { opacity: 1; transform: scale(1); }
         }
-        .iv-end-in { animation: ivEndIn 0.4s ease-out; }
+        .iv-end-in { animation: ivEndIn 0.25s ease-out; }
         @media (prefers-reduced-motion: reduce) {
           .animate-iv-pulse-ring, .iv-msg-in, .iv-end-in { animation: none !important; }
         }
       `}</style>
 
       <div
-        className="flex h-screen w-full bg-[#070B14] text-white overflow-hidden"
+        className="flex h-screen w-full bg-[#111110] text-[#f5f2ec] overflow-hidden"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
         {isTechInterview ? (
           <>
             {/* ── TECH: code editor left, video/chat right ── */}
-            <div className="flex-1 flex flex-col min-w-0 border-r border-white/[0.06]">
+            <div className="flex-1 flex flex-col min-w-0 border-r border-[#f5f0e8]/[0.07]">
               {renderSessionHeader()}
-              <div className="flex-1 flex flex-col min-h-0 bg-[#070b14]">
+              <div className="flex-1 flex flex-col min-h-0 bg-[#111110]">
                 <CodeEditorSection
                   selectedLanguage={selectedLanguage}
                   setSelectedLanguage={setSelectedLanguage}
@@ -534,61 +533,61 @@ const InterviewRoom = () => {
                 />
               </div>
             </div>
-            <div className="w-[420px] xl:w-[480px] 2xl:w-[560px] flex flex-col shrink-0 bg-[#0b1221] shadow-2xl z-10">
-              <div className="p-4 border-b border-white/[0.06]">
+            <div className="w-[420px] xl:w-[480px] 2xl:w-[560px] flex flex-col shrink-0 bg-[#181715] shadow-2xl z-10">
+              <div className="p-4 border-b border-[#f5f0e8]/[0.07]">
                 <VideoSection {...videoProps} />
               </div>
               <div className="flex-1 flex flex-col min-h-0">
                 <ChatSection {...chatProps} />
               </div>
-              <div className="border-t border-white/[0.06] bg-[#070b14]">
+              <div className="border-t border-[#f5f0e8]/[0.07] bg-[#141413]">
                 <InterviewControls {...controlProps} />
               </div>
             </div>
           </>
         ) : (
           /* ── NON-TECH: full-screen video call layout ── */
-          <div className="flex-1 flex flex-col min-h-0 bg-[#0b1221]">
+          <div className="flex-1 flex flex-col min-h-0 bg-[#181715]">
             {renderSessionHeader()}
 
             <div className="flex-1 flex min-h-0">
               {/* Video pane */}
-              <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#070b14] relative overflow-hidden">
-                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,rgba(91,141,239,0.06)_0%,transparent_70%)]" />
+              <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#111110] relative overflow-hidden">
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,rgba(200,90,50,0.09)_0%,transparent_70%)]" />
                 <div className="w-full max-w-[680px] relative z-10">
                   <VideoSection {...videoProps} />
                 </div>
                 <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
-                  <span className="px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-slate-400">
+                  <span className="px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-[#f5f0e8]/10 text-[11px] font-semibold text-[#a8a298]">
                     {status}
                   </span>
                 </div>
               </div>
 
               {/* Chat sidebar */}
-              <div className="w-[340px] shrink-0 flex flex-col border-l border-white/[0.06] bg-[#0b1221]">
+              <div className="w-[340px] shrink-0 flex flex-col border-l border-[#f5f0e8]/[0.07] bg-[#181715]">
                 <ChatSection {...chatProps} />
               </div>
             </div>
 
-            <div className="border-t border-white/[0.06] bg-[#070b14] shrink-0">
+            <div className="border-t border-[#f5f0e8]/[0.07] bg-[#141413] shrink-0">
               <InterviewControls {...controlProps} />
             </div>
           </div>
         )}
 
         {interviewEnded && (
-          <div className="absolute inset-0 bg-[#070B14]/85 backdrop-blur-md z-50 flex flex-col items-center justify-center iv-end-in">
-            <div className="w-16 h-16 rounded-full bg-[#34D399]/15 border border-[#34D399]/30 flex items-center justify-center mb-5">
-              <FaCheck className="text-[#34D399] text-2xl" />
+          <div className="absolute inset-0 bg-[#111110]/90 backdrop-blur-md z-50 flex flex-col items-center justify-center iv-end-in">
+            <div className="w-16 h-16 rounded-full bg-[#34a876]/15 border border-[#52c894]/30 flex items-center justify-center mb-5">
+              <FaCheck className="text-[#52c894] text-2xl" />
             </div>
             <h2
-              className="text-3xl font-semibold text-white mb-2"
+              className="text-3xl font-semibold text-[#f5f2ec] mb-2"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Interview Ended
             </h2>
-            <p className="text-slate-500 text-[14px]">
+            <p className="text-[#a8a298] text-[14px]">
               Redirecting to history…
             </p>
           </div>

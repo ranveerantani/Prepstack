@@ -5,41 +5,33 @@ import {
   FaCommentDots,
   FaSignOutAlt,
   FaUser,
-  FaCog,
   FaPaperPlane,
   FaInbox,
   FaSearch,
 } from "react-icons/fa";
 import Logo from "./Logo";
+import Avatar from "./ui/Avatar";
 import { fetchWithAuth } from "../api/api";
 import { useSocket } from "../context/SocketContext";
-import { useToast } from "../context/ToastContext";
 
 function Topbar({ user }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  // Search States
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchResults, setShowSearchResults] = useState(false);
-
-  // Simulated Notification Count (You can wire this to your backend later)
   const [unreadCount, setUnreadCount] = useState(0);
 
   const dropdownRef = useRef(null);
   const searchRef = useRef(null);
   const navigate = useNavigate();
-
   const socket = useSocket();
 
-  // 1. Fetch initial unread count on load
   useEffect(() => {
     async function fetchUnreadCount() {
       try {
         const data = await fetchWithAuth("/notifications");
-        // Count how many notifications have read: false
-        const unread = data.filter((n) => !n.read).length;
+        const unread = Array.isArray(data) ? data.filter((n) => !n.read).length : 0;
         setUnreadCount(unread);
       } catch (err) {
         console.error("Failed to fetch notifications for topbar:", err);
@@ -48,23 +40,13 @@ function Topbar({ user }) {
     fetchUnreadCount();
   }, []);
 
-  // 2. Listen for real-time notifications via socket
   useEffect(() => {
     if (!socket) return;
-
-    const handleNewNotification = () => {
-      // Increase the badge count by 1 instantly
-      setUnreadCount((prev) => prev + 1);
-    };
-
+    const handleNewNotification = () => setUnreadCount((prev) => prev + 1);
     socket.on("new-notification", handleNewNotification);
-
-    return () => {
-      socket.off("new-notification", handleNewNotification);
-    };
+    return () => socket.off("new-notification", handleNewNotification);
   }, [socket]);
 
-  // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -78,14 +60,13 @@ function Topbar({ user }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Live Search Effect
   useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
       if (searchQuery.trim().length > 0) {
         setIsSearching(true);
         try {
           const data = await fetchWithAuth(
-            `/users/search?query=${searchQuery}`,
+            `/users/search?query=${encodeURIComponent(searchQuery.trim())}`,
           );
           setSearchResults(data || []);
           setShowSearchResults(true);
@@ -98,25 +79,20 @@ function Topbar({ user }) {
         setSearchResults([]);
         setShowSearchResults(false);
       }
-    }, 300);
+    }, 280);
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      await fetchWithAuth("/logout", { method: "POST" });
+    } catch {
+      // Ignore logout network error and still redirect
+    }
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     navigate("/login");
-  }
-
-  function getInitials(name) {
-    if (!name || typeof name !== "string") return "U";
-    const words = name.trim().split(" ");
-    if (words.length === 0 || words[0] === "") return "U";
-    return words
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
   }
 
   function handleUserClick(userId) {
@@ -126,18 +102,13 @@ function Topbar({ user }) {
   }
 
   return (
-    <header className="h-16 border-b border-white/5 px-10 flex items-center justify-between shrink-0">
-      {/* Left Side: Logo & Live Search */}
-      <div className="flex items-center gap-8">
+    <header className="h-16 border-b border-[#f5f0e8]/[0.07] bg-[#141413]/75 backdrop-blur-md px-6 lg:px-10 flex items-center justify-between gap-4 shrink-0 relative z-30">
+      {/* Left: Logo + Search */}
+      <div className="flex items-center gap-6 lg:gap-10 flex-1 min-w-0">
         <Logo />
 
-        {/* Global Live Search Bar */}
-        <div
-          className="hidden md:flex relative left-38 items-center w-72"
-          ref={searchRef}
-        >
-          {/* <FaSearch className="absolute left-4 text-slate-500 text-[13px] pointer-events-none z-10" /> */}
-
+        <div className="hidden md:flex relative items-center w-full max-w-xs" ref={searchRef}>
+          <FaSearch className="absolute left-3.5 text-[#888278] text-[12px] pointer-events-none z-10" />
           <input
             type="text"
             value={searchQuery}
@@ -145,46 +116,43 @@ function Topbar({ user }) {
             onFocus={() => {
               if (searchQuery.trim().length > 0) setShowSearchResults(true);
             }}
-            placeholder="Search users..."
-            className="bg-[#0d1625] border border-white/10 rounded-full h-9 pl-11 pr-4 text-[13px] text-white placeholder-slate-500 outline-none w-full hover:border-white/20 transition-colors focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20"
+            placeholder="Search interviewers & peers..."
+            aria-label="Search users"
+            className="bg-[#1d1c19] border border-[#f5f0e8]/[0.09] rounded-full h-9 pl-9 pr-4 text-[13px] text-[#f5f2ec] placeholder-[#888278] outline-none w-full hover:border-[#f5f0e8]/[0.18] transition-colors focus:border-[#e07b53]/60 focus:ring-1 focus:ring-[#e07b53]/25"
           />
-          {/* Live Search Dropdown */}
+
           {showSearchResults && (
-            <div className="absolute top-full mt-2 left-0 w-full bg-[#0d1625] border border-white/10 rounded-xl shadow-2xl py-2 z-50 flex flex-col max-h-[300px] overflow-y-auto">
+            <div className="absolute top-full mt-2 left-0 w-full bg-[#1d1c19] border border-[#f5f0e8]/[0.12] rounded-xl shadow-[0_18px_40px_rgba(0,0,0,0.5)] py-1.5 z-50 flex flex-col max-h-[300px] overflow-y-auto ps-modal-enter">
               {isSearching ? (
-                <div className="px-4 py-3 text-[12px] text-slate-500 text-center font-medium">
+                <div className="px-4 py-3 text-[12px] text-[#a8a298] text-center font-medium">
                   Searching...
                 </div>
               ) : searchResults.length > 0 ? (
                 searchResults.map((resultUser) => (
                   <button
                     key={resultUser._id}
+                    type="button"
                     onClick={() => handleUserClick(resultUser._id)}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-white/5 transition-colors text-left group"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#f5f0e8]/[0.05] transition-colors text-left group cursor-pointer"
                   >
-                    {resultUser.profilePicture ? (
-                      <img
-                        src={resultUser.profilePicture}
-                        alt={resultUser.name}
-                        className="w-8 h-8 rounded-full object-cover bg-[#0b1221]"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-[10px] font-bold text-blue-400 shrink-0">
-                        {getInitials(resultUser.name)}
-                      </div>
-                    )}
+                    <Avatar
+                      src={resultUser.profilePicture}
+                      name={resultUser.name}
+                      className="w-8 h-8 rounded-full border border-[#f5f0e8]/10"
+                      textClassName="text-[10px] font-bold"
+                    />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-white truncate group-hover:text-[#4C8EFF] transition-colors">
+                      <p className="text-[13px] font-semibold text-[#f5f2ec] truncate group-hover:text-[#e07b53] transition-colors">
                         {resultUser.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 truncate capitalize">
+                      <p className="text-[11px] text-[#888278] truncate capitalize">
                         {resultUser.role}
                       </p>
                     </div>
                   </button>
                 ))
               ) : (
-                <div className="px-4 py-3 text-[12px] text-slate-500 text-center font-medium">
+                <div className="px-4 py-3 text-[12px] text-[#888278] text-center font-medium">
                   No users found.
                 </div>
               )}
@@ -193,68 +161,62 @@ function Topbar({ user }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        {/* Notifications Shortcut (Bell Icon with Numbered Badge) */}
-        <IconButton onClick={() => navigate("/notifications")}>
-          <FaBell className="text-slate-400 hover:text-white transition-colors text-[15px]" />
+      {/* Right: Actions */}
+      <div className="flex items-center gap-2 shrink-0">
+        <IconButton
+          label="Notifications"
+          onClick={() => navigate("/notifications")}
+        >
+          <FaBell className="text-[#a8a298] group-hover:text-[#f5f2ec] transition-colors text-[15px]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full border-2 border-[#060a18]">
+            <span className="absolute -top-0.5 -right-0.5 bg-[#c85a32] text-white text-[9px] font-bold min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full border-2 border-[#141413]">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
         </IconButton>
 
-        {/* Messages Shortcut (Chat Icon) */}
-        <IconButton onClick={() => navigate("/messages")}>
-          <FaCommentDots className="text-slate-400 hover:text-white transition-colors text-[15px]" />
+        <IconButton label="Messages" onClick={() => navigate("/messages")}>
+          <FaCommentDots className="text-[#a8a298] group-hover:text-[#f5f2ec] transition-colors text-[15px]" />
         </IconButton>
 
-        <div className="w-px h-5 bg-white/15 mx-1.5" />
+        <div className="w-px h-5 bg-[#f5f0e8]/[0.12] mx-1.5" />
 
         {/* Profile Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
+            type="button"
             onClick={() => setDropdownOpen((prev) => !prev)}
-            className="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-xl hover:bg-white/5 transition-colors group"
+            aria-expanded={dropdownOpen}
+            className="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-xl hover:bg-[#f5f0e8]/[0.06] transition-colors group cursor-pointer"
           >
-            {user?.profilePicture ? (
-              <img
-                src={user.profilePicture}
-                alt={user?.name || "User"}
-                className="w-8 h-8 rounded-full object-cover border border-white/10 bg-[#0b1221]"
-              />
-            ) : (
-              <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-[11px] font-semibold text-blue-400 flex-shrink-0">
-                {getInitials(user?.name)}
-              </div>
-            )}
-
-            <span className="hidden md:block text-[13px] font-medium text-slate-300 group-hover:text-white transition-colors max-w-[120px] truncate">
+            <Avatar
+              src={user?.profilePicture}
+              name={user?.name || "Account"}
+              className="w-8 h-8 rounded-full border border-[#f5f0e8]/15"
+              textClassName="text-[11px] font-semibold"
+            />
+            <span className="hidden md:block text-[13px] font-medium text-[#d4cfc6] group-hover:text-[#f5f2ec] transition-colors max-w-[120px] truncate">
               {user?.name || "Account"}
             </span>
-
             <svg
-              className={`text-slate-500 text-[10px] w-3 h-3 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+              className={`text-[#888278] w-3 h-3 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={2.5}
+              aria-hidden="true"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19 9l-7 7-7-7"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 top-full mt-2 w-56 bg-[#0d1625] border border-white/10 rounded-xl shadow-2xl py-2 z-50 flex flex-col">
-              <div className="px-4 py-2.5 border-b border-white/5 mb-1">
-                <p className="text-[13px] font-semibold text-white truncate">
+            <div className="absolute right-0 top-full mt-2 w-56 bg-[#1d1c19] border border-[#f5f0e8]/[0.12] rounded-xl shadow-[0_18px_40px_rgba(0,0,0,0.5)] py-1.5 z-50 flex flex-col ps-modal-enter">
+              <div className="px-4 py-2.5 border-b border-[#f5f0e8]/[0.07] mb-1">
+                <p className="text-[13px] font-semibold text-[#f5f2ec] truncate">
                   {user?.name || "User"}
                 </p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-[11px] text-[#888278] truncate">
                   {user?.email || ""}
                 </p>
               </div>
@@ -267,7 +229,6 @@ function Topbar({ user }) {
                   setDropdownOpen(false);
                 }}
               />
-
               <DropdownItem
                 icon={<FaPaperPlane className="text-[12px]" />}
                 label="My Requests"
@@ -276,7 +237,6 @@ function Topbar({ user }) {
                   setDropdownOpen(false);
                 }}
               />
-
               <DropdownItem
                 icon={<FaInbox className="text-[12px]" />}
                 label="Received Requests"
@@ -286,7 +246,7 @@ function Topbar({ user }) {
                 }}
               />
 
-              <div className="my-1 border-t border-white/5" />
+              <div className="my-1 border-t border-[#f5f0e8]/[0.07]" />
 
               <DropdownItem
                 icon={<FaSignOutAlt className="text-[12px]" />}
@@ -302,11 +262,13 @@ function Topbar({ user }) {
   );
 }
 
-function IconButton({ children, onClick }) {
+function IconButton({ children, onClick, label }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/5 transition-colors relative"
+      aria-label={label}
+      className="group w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#f5f0e8]/[0.06] transition-colors relative cursor-pointer press-feedback"
     >
       {children}
     </button>
@@ -316,21 +278,19 @@ function IconButton({ children, onClick }) {
 function DropdownItem({ icon, label, onClick, danger = false }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-4 py-2 text-[13px] font-medium transition-colors text-left
+      className={`w-full flex items-center gap-3 px-4 py-2 text-[13px] font-medium transition-colors text-left cursor-pointer
         ${
           danger
-            ? "text-rose-400 hover:bg-rose-500/10"
-            : "text-slate-300 hover:text-white hover:bg-white/5"
+            ? "text-[#ee7a83] hover:bg-[#d95862]/12"
+            : "text-[#d4cfc6] hover:text-[#f5f2ec] hover:bg-[#f5f0e8]/[0.05]"
         }`}
     >
-      <span className={danger ? "text-rose-400" : "text-slate-500"}>
-        {icon}
-      </span>
+      <span className={danger ? "text-[#ee7a83]" : "text-[#888278]"}>{icon}</span>
       {label}
     </button>
   );
 }
 
 export default Topbar;
-

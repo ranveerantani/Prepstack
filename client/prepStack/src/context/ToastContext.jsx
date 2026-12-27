@@ -14,38 +14,38 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-const DURATION  = 4000;   
-const EXIT_MS   = 260;    
-const MAX_STACK = 5;      
+const DURATION = 4000;
+const EXIT_MS = 220;
+const MAX_STACK = 5;
 
 const TYPE_CONFIG = {
   success: {
-    Icon:      FaCheckCircle,
-    iconCls:   "text-emerald-400",
-    barColor:  "#34d399",
-    border:    "border-emerald-500/25",
-    glow:      "0 8px 32px rgba(16,185,129,0.15)",
+    Icon: FaCheckCircle,
+    iconCls: "text-[#52c894]",
+    barColor: "#34a876",
+    border: "border-[#34a876]/30",
+    glow: "0 12px 32px rgba(0, 0, 0, 0.45)",
   },
   error: {
-    Icon:      FaExclamationCircle,
-    iconCls:   "text-red-400",
-    barColor:  "#f87171",
-    border:    "border-red-500/25",
-    glow:      "0 8px 32px rgba(239,68,68,0.15)",
+    Icon: FaExclamationCircle,
+    iconCls: "text-[#ee7a83]",
+    barColor: "#d95862",
+    border: "border-[#d95862]/30",
+    glow: "0 12px 32px rgba(0, 0, 0, 0.45)",
   },
   warning: {
-    Icon:      FaExclamationTriangle,
-    iconCls:   "text-amber-400",
-    barColor:  "#fbbf24",
-    border:    "border-amber-500/25",
-    glow:      "0 8px 32px rgba(245,158,11,0.15)",
+    Icon: FaExclamationTriangle,
+    iconCls: "text-[#f0b452]",
+    barColor: "#df9a32",
+    border: "border-[#df9a32]/30",
+    glow: "0 12px 32px rgba(0, 0, 0, 0.45)",
   },
   info: {
-    Icon:      FaInfoCircle,
-    iconCls:   "text-blue-400",
-    barColor:  "#60a5fa",
-    border:    "border-blue-500/25",
-    glow:      "0 8px 32px rgba(59,130,246,0.15)",
+    Icon: FaInfoCircle,
+    iconCls: "text-[#e07b53]",
+    barColor: "#c85a32",
+    border: "border-[#e07b53]/30",
+    glow: "0 12px 32px rgba(0, 0, 0, 0.45)",
   },
 };
 
@@ -63,12 +63,12 @@ const GLOBAL_STYLES = `
 `;
 
 const ToastItem = ({ toast, onRemove }) => {
-  const [phase,  setPhase]  = useState("entering");
+  const [phase, setPhase] = useState("entering");
   const [paused, setPaused] = useState(false);
 
-  const timerRef     = useRef(null);
-  const startRef     = useRef(null);   
-  const remainingRef = useRef(DURATION); 
+  const timerRef = useRef(null);
+  const startRef = useRef(null);
+  const remainingRef = useRef(DURATION);
 
   const dismiss = useCallback(() => {
     clearTimeout(timerRef.current);
@@ -91,29 +91,27 @@ const ToastItem = ({ toast, onRemove }) => {
       clearTimeout(timerRef.current);
       if (startRef.current !== null) {
         remainingRef.current -= Date.now() - startRef.current;
-        remainingRef.current  = Math.max(0, remainingRef.current);
-        startRef.current      = null;
+        remainingRef.current = Math.max(0, remainingRef.current);
+        startRef.current = null;
       }
     } else {
-      startRef.current  = Date.now();
-      timerRef.current  = setTimeout(dismiss, remainingRef.current);
+      startRef.current = Date.now();
+      timerRef.current = setTimeout(dismiss, remainingRef.current);
     }
 
     return () => clearTimeout(timerRef.current);
   }, [paused, dismiss, phase]);
 
-  const cfg       = TYPE_CONFIG[toast.type] ?? TYPE_CONFIG.success;
+  const cfg = TYPE_CONFIG[toast.type] ?? TYPE_CONFIG.success;
   const isVisible = phase === "visible";
   const isExiting = phase === "exiting";
 
   const motionStyle = {
-    transform: isVisible
-      ? "translateX(0) scale(1)"
-      : "translateX(115%) scale(0.92)",
+    transform: isVisible ? "translateX(0) scale(1)" : "translateX(110%) scale(0.96)",
     opacity: isVisible ? 1 : 0,
     transition: isExiting
       ? `transform ${EXIT_MS}ms ease-in, opacity ${EXIT_MS}ms ease-in`
-      : "transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 260ms ease-out",
+      : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out",
     boxShadow: cfg.glow,
   };
 
@@ -123,47 +121,39 @@ const ToastItem = ({ toast, onRemove }) => {
       aria-live="assertive"
       aria-atomic="true"
       style={motionStyle}
-      className={`toast-item relative flex items-center gap-3 px-4 py-3.5
+      className={`toast-item relative flex items-center gap-3 px-4 py-3
         rounded-xl border backdrop-blur-xl
-        bg-[#0c1628]/95 text-white font-medium
-        min-w-[300px] max-w-[400px] overflow-hidden h-8
+        bg-[#1d1c19]/95 text-[#f5f2ec] font-medium
+        min-w-[290px] max-w-[400px] overflow-hidden
         cursor-default select-none
         ${cfg.border}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <cfg.Icon className={`${cfg.iconCls} text-[18px] shrink-0`} />
-
-      <span className="flex-1 text-[14px] leading-snug text-slate-200">
+      <cfg.Icon className={`${cfg.iconCls} text-[16px] shrink-0`} />
+      <span className="flex-1 text-[13.5px] leading-snug text-[#e8e3da]">
         {toast.message}
       </span>
-
-      {/* Dismiss button */}
       <button
+        type="button"
         onClick={dismiss}
         aria-label="Dismiss notification"
-        className="shrink-0 p-2 rounded-lg text-slate-500 items-center
-          hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none
-          focus-visible:ring-2 focus-visible:ring-white/30"
+        className="shrink-0 p-1.5 rounded-lg text-[#888278] hover:text-[#f5f2ec] hover:bg-[#f5f0e8]/10 transition-colors cursor-pointer"
       >
-        <FaTimes className="text-[15px]" />
+        <FaTimes className="text-[12px]" />
       </button>
-
-      {/* Progress bar — CSS animation, pauses on hover via animation-play-state */}
       <div
         aria-hidden="true"
         className="absolute bottom-0 left-0 h-[2px] w-full origin-left rounded-full"
         style={{
-          backgroundColor:    cfg.barColor,
-          animation:          `toast-shrink ${DURATION}ms linear forwards`,
+          backgroundColor: cfg.barColor,
+          animation: `toast-shrink ${DURATION}ms linear forwards`,
           animationPlayState: paused ? "paused" : "running",
         }}
       />
     </div>
   );
 };
-
-//  Context & Provider 
 
 const ToastContext = createContext(null);
 
@@ -185,13 +175,11 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ showToast }}>
       <style>{GLOBAL_STYLES}</style>
-
       {children}
-
       <div
         role="region"
         aria-label="Notifications"
-        className="fixed top-16 right-6 z-[200] flex flex-col gap-2.5 pointer-events-none"
+        className="fixed top-20 right-6 z-[200] flex flex-col gap-2.5 pointer-events-none"
       >
         {toasts.map((toast) => (
           <div key={toast.id} className="pointer-events-auto">
@@ -202,8 +190,6 @@ export const ToastProvider = ({ children }) => {
     </ToastContext.Provider>
   );
 };
-
-//  Hook 
 
 export const useToast = () => {
   const ctx = useContext(ToastContext);

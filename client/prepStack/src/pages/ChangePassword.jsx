@@ -15,247 +15,8 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 
-/*  Styles  */
-const STYLES = `
-  @keyframes spin    { to { transform: rotate(360deg); } }
-  @keyframes fadeUp  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes pulse   { 0%,100% { opacity:.5; transform:scale(1);   }  50% { opacity:1;  transform:scale(1.08); } }
-  @keyframes checkPop{ 0% { transform:scale(0); } 60% { transform:scale(1.2); } 100% { transform:scale(1); } }
-
-  .cp-root { animation: fadeUp .35s ease both; }
-
-  .cp-card {
-    background: rgba(11, 20, 40, 0.78);
-    border: 1px solid rgba(255,255,255,0.055);
-    border-radius: 22px;
-    backdrop-filter: blur(14px);
-    overflow: hidden;
-  }
-
-  .cp-split {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-  }
-
-  /* LEFT SECURITY PANEL */
-  .cp-left {
-    background: rgba(6, 13, 27, 0.55);
-    border-right: 1px solid rgba(255,255,255,0.045);
-    padding: 36px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  /* RIGHT FORM PANEL */
-  .cp-right {
-    padding: 36px 36px 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  /* Icon Hero */
-  .cp-icon-hero {
-    width: 68px;
-    height: 68px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(47,125,255,0.18), rgba(168,85,247,0.12));
-    border: 1px solid rgba(79,140,255,0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    color: #4F8CFF;
-    margin: 0 auto 20px;
-    box-shadow: 0 0 40px rgba(47,125,255,0.18), 0 0 80px rgba(47,125,255,0.08);
-    animation: pulse 3s ease-in-out infinite;
-  }
-
-  /* Inputs */
-  .cp-input {
-    width: 100%;
-    background: rgba(6, 13, 27, 0.7);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 12px;
-    height: 50px;
-    padding: 0 46px 0 44px;
-    font-size: 14.5px;
-    color: #e2e8f0;
-    outline: none;
-    transition: border-color .2s, box-shadow .2s;
-    font-family: inherit;
-    box-sizing: border-box;
-    letter-spacing: .04em;
-  }
-  .cp-input:focus {
-    border-color: rgba(79,140,255,.55);
-    box-shadow: 0 0 0 3px rgba(79,140,255,.1);
-  }
-  .cp-input::placeholder { color: #1e3a58; letter-spacing: 0; }
-  .cp-input.match   { border-color: rgba(34,197,94,.45) !important; box-shadow: 0 0 0 3px rgba(34,197,94,.08) !important; }
-  .cp-input.nomatch { border-color: rgba(239,68,68,.4)  !important; box-shadow: 0 0 0 3px rgba(239,68,68,.08)  !important; }
-
-  .cp-icon-wrap {
-    position: relative;
-  }
-  .cp-icon-wrap > .cp-left-icon {
-    position: absolute; left:14px; top:50%; transform:translateY(-50%);
-    color: #243a56; font-size:13px; pointer-events:none;
-  }
-  .cp-eye-btn {
-    position: absolute; right:14px; top:50%; transform:translateY(-50%);
-    background: none; border: none; cursor:pointer; color:#243a56;
-    font-size:14px; padding:4px; display:flex; align-items:center;
-    transition: color .2s;
-  }
-  .cp-eye-btn:hover { color:#4F8CFF; }
-
-  /* Labels */
-  .cp-label {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: #3d5269;
-    margin-bottom: 8px;
-  }
-
-  /* Divider */
-  .cp-divider {
-    width:100%; height:1px;
-    background: rgba(255,255,255,0.042);
-    margin: 4px 0;
-  }
-
-  /* Strength meter */
-  .cp-strength-bars {
-    display: flex;
-    gap: 5px;
-    margin-top: 10px;
-  }
-  .cp-strength-bar {
-    flex: 1;
-    height: 4px;
-    border-radius: 4px;
-    background: rgba(255,255,255,0.06);
-    transition: background .35s ease;
-    overflow: hidden;
-  }
-  .cp-strength-bar.filled { }
-
-  .cp-strength-label {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 7px;
-  }
-
-  /* Requirements */
-  .cp-req-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12.5px;
-    padding: 6px 0;
-    transition: color .25s;
-  }
-  .cp-req-icon {
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    display: flex; align-items:center; justify-content:center;
-    font-size: 9px;
-    flex-shrink: 0;
-    transition: all .25s;
-  }
-  .cp-req-icon.met {
-    background: rgba(34,197,94,.15);
-    color: #22c55e;
-    border: 1px solid rgba(34,197,94,.25);
-    animation: checkPop .3s ease both;
-  }
-  .cp-req-icon.unmet {
-    background: rgba(255,255,255,0.04);
-    color: #243a56;
-    border: 1px solid rgba(255,255,255,0.07);
-  }
-
-  /* Buttons */
-  .cp-btn-cancel {
-    flex: 1;
-    padding: 13px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.07);
-    color: #64748b;
-    font-weight: 600; font-size:14.5px;
-    cursor:pointer; font-family:inherit;
-    transition: all .2s;
-    display:flex; align-items:center; justify-content:center; gap:8px;
-  }
-  .cp-btn-cancel:hover { background:rgba(255,255,255,.08); color:#94a3b8; }
-
-  .cp-btn-save {
-    flex: 2;
-    padding: 13px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #2F7DFF 0%, #1554c0 100%);
-    border: none;
-    color: #fff;
-    font-weight: 700; font-size:14.5px;
-    cursor:pointer; font-family:inherit;
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    box-shadow: 0 6px 28px rgba(47,125,255,.28), 0 1px 0 rgba(255,255,255,.1) inset;
-    transition: all .2s;
-  }
-  .cp-btn-save:hover:not(:disabled) {
-    background: linear-gradient(135deg, #4C8EFF 0%, #2F7DFF 100%);
-    box-shadow: 0 8px 32px rgba(47,125,255,.42);
-    transform: translateY(-1px);
-  }
-  .cp-btn-save:disabled { opacity:.45; cursor:not-allowed; transform:none; }
-
-  .cp-back-btn {
-    display:inline-flex; align-items:center; gap:7px;
-    background:none; border:none; cursor:pointer;
-    font-size:13px; font-weight:500; color:#3d5269;
-    padding:0; font-family:inherit; transition:color .2s;
-    margin-bottom: 20px;
-  }
-  .cp-back-btn:hover { color:#4F8CFF; }
-
-  /* Match hint */
-  .cp-match-hint {
-    display:flex; align-items:center; gap:7px;
-    font-size:11.5px; font-weight:600;
-    margin-top:8px;
-    transition:opacity .2s;
-  }
-
-  /* Tip items */
-  .cp-tip {
-    display:flex; align-items:flex-start; gap:10px;
-    font-size:12px; color:#3d5269; line-height:1.55;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.03);
-  }
-  .cp-tip:last-child { border-bottom: none; }
-  .cp-tip-dot {
-    width:5px; height:5px; border-radius:50%;
-    background:#4F8CFF; flex-shrink:0; margin-top:5px;
-  }
-
-  /* Responsive */
-  @media (max-width:720px) {
-    .cp-split { grid-template-columns:1fr !important; }
-    .cp-left  { border-right:none; border-bottom:1px solid rgba(255,255,255,0.045); }
-  }
-`;
-
-/*  Helpers  */
 function getStrength(pwd) {
-  if (!pwd) return { score: 0, label: "", color: "#243a56" };
+  if (!pwd) return { score: 0, label: "", color: "#3a3732" };
   let s = 0;
   if (pwd.length >= 6) s++;
   if (pwd.length >= 10) s++;
@@ -264,45 +25,33 @@ function getStrength(pwd) {
   if (/[^A-Za-z0-9]/.test(pwd)) s++;
   const map = [
     null,
-    { label: "Too weak", color: "#ef4444" },
-    { label: "Weak", color: "#f97316" },
-    { label: "Fair", color: "#eab308" },
-    { label: "Good", color: "#22c55e" },
-    { label: "Strong", color: "#10b981" },
+    { label: "Too weak", color: "#d95862" },
+    { label: "Weak", color: "#e07b53" },
+    { label: "Fair", color: "#df9a32" },
+    { label: "Good", color: "#52c894" },
+    { label: "Strong", color: "#34a876" },
   ];
-  return { score: s, ...(map[s] || { label: "", color: "#243a56" }) };
+  return { score: s, ...(map[s] || { label: "", color: "#3a3732" }) };
 }
 
-/*  Component  */
 const ChangePassword = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
   const [isSaving, setIsSaving] = useState(false);
-  const [show, setShow] = useState({
-    current: false,
-    newPwd: false,
-    confirm: false,
-  });
+  const [show, setShow] = useState({ current: false, newPwd: false, confirm: false });
   const [formData, setFormData] = useState({
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
 
-  const toggleShow = (field) =>
-    setShow((prev) => ({ ...prev, [field]: !prev[field] }));
-
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const toggleShow = (field) => setShow((prev) => ({ ...prev, [field]: !prev[field] }));
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (
-      !formData.currentPassword ||
-      !formData.newPassword ||
-      !formData.confirmPassword
-    ) {
+    if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
       showToast("Please fill in all fields", "error");
       return;
     }
@@ -335,307 +84,232 @@ const ChangePassword = () => {
   const strength = getStrength(formData.newPassword);
   const hasNewPwd = formData.newPassword.length > 0;
   const hasConfirm = formData.confirmPassword.length > 0;
-  const isMatch =
-    hasConfirm && formData.newPassword === formData.confirmPassword;
-  const isNoMatch =
-    hasConfirm && formData.newPassword !== formData.confirmPassword;
+  const isMatch = hasConfirm && formData.newPassword === formData.confirmPassword;
+  const isNoMatch = hasConfirm && formData.newPassword !== formData.confirmPassword;
 
   const requirements = [
     { label: "At least 6 characters", met: formData.newPassword.length >= 6 },
     { label: "Contains a number", met: /[0-9]/.test(formData.newPassword) },
-    {
-      label: "Contains uppercase letter",
-      met: /[A-Z]/.test(formData.newPassword),
-    },
-    {
-      label: "Contains special character",
-      met: /[^A-Za-z0-9]/.test(formData.newPassword),
-    },
+    { label: "Contains uppercase letter", met: /[A-Z]/.test(formData.newPassword) },
+    { label: "Contains special character", met: /[^A-Za-z0-9]/.test(formData.newPassword) },
     { label: "Passwords match", met: isMatch },
   ];
+
+  const inputBase =
+    "w-full bg-[#141413] border rounded-xl h-12 pl-11 pr-11 text-[14.5px] text-[#f5f2ec] placeholder-[#6d675f] outline-none transition-all focus:ring-2";
 
   return (
     <DashboardLayout>
       <DashboardContainer>
-        <style>{STYLES}</style>
-
-        <div
-          className="cp-root"
-          style={{ maxWidth: 860, margin: "0 auto", padding: "4px 0 72px" }}
-        >
-          {/*  Page Header  */}
-          <div style={{ textAlign: "center", marginBottom: 32 }}>
+        <div className="max-w-3xl mx-auto pb-16 pt-1 fade-in">
+          <div className="text-center mb-8">
             <button
-              className="cp-back-btn"
+              type="button"
               onClick={() => navigate("/profile")}
+              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#a8a298] hover:text-[#e07b53] transition-colors mb-5 cursor-pointer"
             >
-              <FaArrowLeft style={{ fontSize: 11 }} /> Back to Profile
+              <FaArrowLeft className="text-[11px]" /> Back to Profile
             </button>
 
-            <div className="cp-icon-hero">
+            <div className="w-16 h-16 rounded-2xl bg-[#c85a32]/15 border border-[#e07b53]/30 flex items-center justify-center text-[#e07b53] text-2xl mx-auto mb-4 shadow-[0_0_28px_rgba(200,90,50,0.16)]">
               <FaShieldAlt />
             </div>
 
             <h1
-              style={{
-                fontSize: 30,
-                fontWeight: 800,
-                color: "#f1f5f9",
-                letterSpacing: "-0.5px",
-                margin: "0 0 10px",
-              }}
+              className="text-3xl font-bold text-[#f5f2ec] tracking-tight mb-2"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Change Password
             </h1>
-            <p
-              style={{
-                color: "#3d5269",
-                fontSize: 13.5,
-                margin: 0,
-                maxWidth: 360,
-                marginInline: "auto",
-              }}
-            >
-              Choose a strong, unique password to keep your PrepStack account
-              secure.
+            <p className="text-[#a8a298] text-sm max-w-sm mx-auto">
+              Choose a strong, unique password to keep your PrepStack account secure.
             </p>
           </div>
 
-          {/*  Card  */}
           <form onSubmit={handleSubmit}>
-            <div className="cp-card">
-              <div className="cp-split">
-                {/* LEFT: Security Panel */}
-                <div className="cp-left">
-                  <p
-                    style={{
-                      fontSize: 10.5,
-                      fontWeight: 700,
-                      letterSpacing: ".1em",
-                      textTransform: "uppercase",
-                      color: "#3d5269",
-                      marginBottom: 16,
-                    }}
-                  >
-                    Requirements
-                  </p>
-
-                  <div style={{ display: "flex", flexDirection: "column" }}>
-                    {requirements.map((req, i) => (
-                      <div
-                        key={i}
-                        className="cp-req-item"
-                        style={{ color: req.met ? "#94a3b8" : "#3d5269" }}
-                      >
-                        <span
-                          className={`cp-req-icon ${req.met ? "met" : "unmet"}`}
-                        >
-                          {req.met ? <FaCheck /> : null}
-                        </span>
-                        {req.label}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Tips */}
-                  <div style={{ marginTop: "auto", paddingTop: 32 }}>
-                    <p
-                      style={{
-                        fontSize: 10.5,
-                        fontWeight: 700,
-                        letterSpacing: ".1em",
-                        textTransform: "uppercase",
-                        color: "#3d5269",
-                        marginBottom: 12,
-                      }}
+            <div className="glass-card rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-[240px_1fr]">
+              {/* Left panel */}
+              <div className="bg-[#161513] border-b md:border-b-0 md:border-r border-[#f5f0e8]/[0.07] p-7 flex flex-col">
+                <p className="text-[10.5px] font-bold tracking-[0.1em] uppercase text-[#888278] mb-4">
+                  Requirements
+                </p>
+                <div className="space-y-2.5">
+                  {requirements.map((req) => (
+                    <div
+                      key={req.label}
+                      className={`flex items-center gap-2.5 text-[12.5px] ${
+                        req.met ? "text-[#f5f2ec]" : "text-[#888278]"
+                      }`}
                     >
-                      Security Tips
-                    </p>
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                      {[
-                        "Use a unique password for each service you use.",
-                        "Avoid names, birthdays, or common words.",
-                        "A password manager keeps things both safe and easy.",
-                      ].map((tip, i) => (
-                        <div className="cp-tip" key={i}>
-                          <div className="cp-tip-dot" />
-                          <span>{tip}</span>
-                        </div>
-                      ))}
+                      <span
+                        className={`w-4.5 h-4.5 rounded-full flex items-center justify-center text-[9px] shrink-0 border ${
+                          req.met
+                            ? "bg-[#34a876]/18 text-[#52c894] border-[#34a876]/35"
+                            : "bg-[#252320] text-transparent border-[#f5f0e8]/[0.08]"
+                        }`}
+                      >
+                        {req.met && <FaCheck />}
+                      </span>
+                      {req.label}
                     </div>
+                  ))}
+                </div>
+
+                <div className="mt-auto pt-8 hidden md:block">
+                  <p className="text-[10.5px] font-bold tracking-[0.1em] uppercase text-[#888278] mb-3">
+                    Security Tips
+                  </p>
+                  <ul className="space-y-2 text-[12px] text-[#888278] leading-relaxed">
+                    <li>• Use a unique password per service.</li>
+                    <li>• Avoid names or common words.</li>
+                    <li>• Consider a password manager.</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Right form */}
+              <div className="p-7 md:p-8 flex flex-col gap-5">
+                <div>
+                  <label htmlFor="cp-current" className="block text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#888278] mb-2">
+                    Current Password
+                  </label>
+                  <div className="relative">
+                    <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#888278] text-xs pointer-events-none" />
+                    <input
+                      id="cp-current"
+                      type={show.current ? "text" : "password"}
+                      name="currentPassword"
+                      value={formData.currentPassword}
+                      onChange={handleChange}
+                      placeholder="Enter your current password"
+                      className={`${inputBase} border-[#f5f0e8]/[0.1] focus:border-[#e07b53]/70 focus:ring-[#e07b53]/15`}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => toggleShow("current")}
+                      aria-label="Toggle current password visibility"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888278] hover:text-[#e07b53] p-1 cursor-pointer"
+                    >
+                      {show.current ? <FaEyeSlash /> : <FaEye />}
+                    </button>
                   </div>
                 </div>
 
-                {/*RIGHT: Form */}
-                <div className="cp-right">
-                  {/* Current Password */}
-                  <div>
-                    <label className="cp-label">Current Password</label>
-                    <div className="cp-icon-wrap">
-                      <FaLock className="cp-left-icon" />
-                      <input
-                        type={show.current ? "text" : "password"}
-                        name="currentPassword"
-                        value={formData.currentPassword}
-                        onChange={handleChange}
-                        placeholder="Enter your current password"
-                        className="cp-input"
-                        required
-                      />
-                      <button
-                        type="button"
-                        className="cp-eye-btn"
-                        onClick={() => toggleShow("current")}
-                        tabIndex={-1}
-                      >
-                        {show.current ? <FaEyeSlash /> : <FaEye />}
-                      </button>
-                    </div>
-                  </div>
+                <div className="h-px bg-[#f5f0e8]/[0.07]" />
 
-                  <div className="cp-divider" />
-
-                  {/* New Password */}
-                  <div>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 8,
-                      }}
-                    >
-                      <label className="cp-label" style={{ marginBottom: 0 }}>
-                        New Password
-                      </label>
-                      {hasNewPwd && (
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            color: strength.color,
-                            transition: "color .3s",
-                          }}
-                        >
-                          {strength.label}
-                        </span>
-                      )}
-                    </div>
-                    <div className="cp-icon-wrap">
-                      <FaLock className="cp-left-icon" />
-                      <input
-                        type={show.newPwd ? "text" : "password"}
-                        name="newPassword"
-                        value={formData.newPassword}
-                        onChange={handleChange}
-                        placeholder="Create a strong password"
-                        className="cp-input"
-                        required
-                      />
-                      <button
-                        type="button"
-                        className="cp-eye-btn"
-                        onClick={() => toggleShow("newPwd")}
-                        tabIndex={-1}
-                      >
-                        {show.newPwd ? <FaEyeSlash /> : <FaEye />}
-                      </button>
-                    </div>
-
-                    {/* Strength Bars */}
-                    <div className="cp-strength-bars">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <div
-                          key={i}
-                          className="cp-strength-bar"
-                          style={{
-                            background:
-                              i <= strength.score
-                                ? strength.color
-                                : "rgba(255,255,255,0.06)",
-                            transition: "background .35s ease",
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Confirm Password */}
-                  <div>
-                    <label className="cp-label">Confirm New Password</label>
-                    <div className="cp-icon-wrap">
-                      <FaLock className="cp-left-icon" />
-                      <input
-                        type={show.confirm ? "text" : "password"}
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                        placeholder="Re-enter your new password"
-                        className={`cp-input${isMatch ? " match" : isNoMatch ? " nomatch" : ""}`}
-                        required
-                      />
-                      <button
-                        type="button"
-                        className="cp-eye-btn"
-                        onClick={() => toggleShow("confirm")}
-                        tabIndex={-1}
-                      >
-                        {show.confirm ? <FaEyeSlash /> : <FaEye />}
-                      </button>
-                    </div>
-
-                    {/* Match hint */}
-                    {isMatch && (
-                      <div
-                        className="cp-match-hint"
-                        style={{ color: "#22c55e" }}
-                      >
-                        <FaCheck style={{ fontSize: 10 }} /> Passwords match
-                      </div>
-                    )}
-                    {isNoMatch && (
-                      <div
-                        className="cp-match-hint"
-                        style={{ color: "#ef4444" }}
-                      >
-                        <FaExclamationTriangle style={{ fontSize: 10 }} />{" "}
-                        Passwords don't match
-                      </div>
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <label htmlFor="cp-new" className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#888278]">
+                      New Password
+                    </label>
+                    {hasNewPwd && (
+                      <span className="text-[11px] font-bold" style={{ color: strength.color }}>
+                        {strength.label}
+                      </span>
                     )}
                   </div>
-
-                  {/* Spacer */}
-                  <div style={{ flex: 1 }} />
-
-                  {/* Action Buttons */}
-                  <div style={{ display: "flex", gap: 12, paddingTop: 8 }}>
+                  <div className="relative">
+                    <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#888278] text-xs pointer-events-none" />
+                    <input
+                      id="cp-new"
+                      type={show.newPwd ? "text" : "password"}
+                      name="newPassword"
+                      value={formData.newPassword}
+                      onChange={handleChange}
+                      placeholder="Create a strong password"
+                      className={`${inputBase} border-[#f5f0e8]/[0.1] focus:border-[#e07b53]/70 focus:ring-[#e07b53]/15`}
+                      required
+                    />
                     <button
                       type="button"
-                      className="cp-btn-cancel"
-                      onClick={() => navigate("/profile")}
+                      onClick={() => toggleShow("newPwd")}
+                      aria-label="Toggle new password visibility"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888278] hover:text-[#e07b53] p-1 cursor-pointer"
                     >
-                      <FaArrowLeft style={{ fontSize: 11 }} /> Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="cp-btn-save"
-                      disabled={isSaving}
-                    >
-                      {isSaving ? (
-                        <>
-                          <FaSpinner
-                            style={{ animation: "spin .9s linear infinite" }}
-                          />
-                          Updating…
-                        </>
-                      ) : (
-                        <>
-                          <FaShieldAlt />
-                          Update Password
-                        </>
-                      )}
+                      {show.newPwd ? <FaEyeSlash /> : <FaEye />}
                     </button>
                   </div>
+                  <div className="flex gap-1.5 mt-2.5">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div
+                        key={i}
+                        className="flex-1 h-1 rounded-full transition-colors duration-300"
+                        style={{
+                          backgroundColor:
+                            i <= strength.score ? strength.color : "rgba(245,240,232,0.08)",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="cp-confirm" className="block text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#888278] mb-2">
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#888278] text-xs pointer-events-none" />
+                    <input
+                      id="cp-confirm"
+                      type={show.confirm ? "text" : "password"}
+                      name="confirmPassword"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      placeholder="Re-enter your new password"
+                      className={`${inputBase} ${
+                        isMatch
+                          ? "border-[#34a876]/55 focus:ring-[#34a876]/15"
+                          : isNoMatch
+                            ? "border-[#d95862]/55 focus:ring-[#d95862]/15"
+                            : "border-[#f5f0e8]/[0.1] focus:border-[#e07b53]/70 focus:ring-[#e07b53]/15"
+                      }`}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => toggleShow("confirm")}
+                      aria-label="Toggle confirm password visibility"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888278] hover:text-[#e07b53] p-1 cursor-pointer"
+                    >
+                      {show.confirm ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+                  </div>
+                  {isMatch && (
+                    <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#52c894] mt-2">
+                      <FaCheck className="text-[10px]" /> Passwords match
+                    </p>
+                  )}
+                  {isNoMatch && (
+                    <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#ee7a83] mt-2">
+                      <FaExclamationTriangle className="text-[10px]" /> Passwords don't match
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex gap-3 pt-2 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/profile")}
+                    className="flex-1 py-3 rounded-xl bg-[#252320] hover:bg-[#2c2925] border border-[#f5f0e8]/[0.1] text-[#d4cfc6] font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <FaArrowLeft className="text-[11px]" /> Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="flex-[2] py-3 rounded-xl btn-primary-brand font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {isSaving ? (
+                      <>
+                        <FaSpinner className="animate-spin" /> Updating…
+                      </>
+                    ) : (
+                      <>
+                        <FaShieldAlt /> Update Password
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>

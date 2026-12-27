@@ -1,46 +1,35 @@
 import { FaExchangeAlt } from "react-icons/fa";
 
 function SwitchRoleBanner({ handleRoleSwitch, currentRole }) {
-  return (
-    <div className="glass-card rounded-3xl p-6 xl:p-8 w-full flex flex-col md:flex-row items-center justify-between gap-6 h-20">
-      {/* Left Side: Icon & Text */}
-      <div className="flex items-center gap-6">
-        <div className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-slate-300">
-          <FaExchangeAlt className="text-xl" />
-        </div>
+  const nextRole = currentRole === "interviewer" ? "Interviewee" : "Interviewer";
 
+  return (
+    <div className="glass-card rounded-2xl p-6 w-full flex flex-col md:flex-row items-center justify-between gap-5 fade-in stagger-3">
+      <div className="flex items-center gap-4">
+        <div className="w-12 h-12 shrink-0 rounded-xl border border-[#e07b53]/25 bg-[#c85a32]/12 flex items-center justify-center text-[#e07b53]">
+          <FaExchangeAlt className="text-lg" />
+        </div>
         <div>
-          <h2 className="text-xl font-bold text-white mb-1">
+          <h2 className="text-lg font-bold text-[#f5f2ec] mb-0.5">
             Switch Your Role
           </h2>
-          <p className="text-slate-400 text-[14px]">
-            Easily switch between Interviewee and Interviewer based on what you
-            want to do.
+          <p className="text-[#a8a298] text-[13.5px]">
+            Currently viewing as{" "}
+            <span className="text-[#e07b53] font-semibold capitalize">
+              {currentRole || "Interviewee"}
+            </span>
+            . Toggle to {nextRole} mode anytime.
           </p>
         </div>
       </div>
 
-      {/* Right Side: Action Button */}
       <button
+        type="button"
         onClick={handleRoleSwitch}
-        className="
-          shrink-0
-          bg-gradient-to-r from-[#2F7DFF] to-[#1A62DA] 
-          hover:from-[#4C8EFF] hover:to-[#2F7DFF] 
-          transition-all duration-300 
-          text-white 
-          px-8 py-3.5 
-          rounded-3xl 
-          font-semibold 
-          h-10
-          w-35
-          justify-center
-          flex items-center gap-3
-          shadow-[0_0_20px_rgba(47,125,255,0.3)]
-        "
+        className="shrink-0 btn-primary-brand px-6 py-2.5 rounded-xl font-semibold text-[14px] flex items-center gap-2.5 cursor-pointer"
       >
-        <FaExchangeAlt className="text-sm" />
-        Switch Role
+        <FaExchangeAlt className="text-xs" />
+        Switch to {nextRole}
       </button>
     </div>
   );

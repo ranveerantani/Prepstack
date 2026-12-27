@@ -3,66 +3,39 @@ import { fetchWithAuth } from "../api/api";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardContainer from "../components/dashboard/DashboardContainer";
+import Avatar from "../components/ui/Avatar";
 import { useToast } from "../context/ToastContext";
-import {
-  FaTrophy,
-  FaStar,
-  FaMedal,
-  FaChevronRight,
-  FaUserTie,
-} from "react-icons/fa";
+import { FaTrophy, FaStar, FaMedal, FaChevronRight } from "react-icons/fa";
 
-/* ── rank config ── */
 const RANKS = [
   {
     label: "#1",
     icon: <FaTrophy size={18} />,
-    color: "#F59E0B",
-    glow: "rgba(245,158,11,0.28)",
-    ringColor: "#F59E0B",
-    bgFrom: "rgba(245,158,11,0.10)",
-    border: "rgba(245,158,11,0.30)",
-    badgeBg: "rgba(245,158,11,0.15)",
-    elevation: -20 /* px lift for podium */,
+    color: "#F0B452",
+    glow: "rgba(223,154,50,0.22)",
+    bgFrom: "rgba(223,154,50,0.10)",
+    border: "rgba(223,154,50,0.32)",
+    badgeBg: "rgba(223,154,50,0.15)",
   },
   {
     label: "#2",
     icon: <FaMedal size={18} />,
-    color: "#CBD5E1",
-    glow: "rgba(203,213,225,0.18)",
-    ringColor: "#CBD5E1",
-    bgFrom: "rgba(203,213,225,0.05)",
-    border: "rgba(203,213,225,0.20)",
-    badgeBg: "rgba(203,213,225,0.10)",
-    elevation: 0,
+    color: "#D4CFC6",
+    glow: "rgba(212,207,198,0.14)",
+    bgFrom: "rgba(212,207,198,0.06)",
+    border: "rgba(212,207,198,0.22)",
+    badgeBg: "rgba(212,207,198,0.1)",
   },
   {
     label: "#3",
     icon: <FaMedal size={18} />,
-    color: "#FB923C",
-    glow: "rgba(251,146,60,0.22)",
-    ringColor: "#FB923C",
-    bgFrom: "rgba(251,146,60,0.07)",
-    border: "rgba(251,146,60,0.25)",
-    badgeBg: "rgba(251,146,60,0.12)",
-    elevation: 0,
+    color: "#E07B53",
+    glow: "rgba(200,90,50,0.20)",
+    bgFrom: "rgba(200,90,50,0.09)",
+    border: "rgba(224,123,83,0.30)",
+    badgeBg: "rgba(200,90,50,0.14)",
   },
 ];
-
-const StarRow = ({ rating }) => {
-  const full = Math.floor(rating);
-  return (
-    <span style={{ display: "inline-flex", gap: 2 }}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <FaStar
-          key={i}
-          size={10}
-          style={{ color: i <= full ? "#F59E0B" : "rgba(255,255,255,0.15)" }}
-        />
-      ))}
-    </span>
-  );
-};
 
 const Leaderboard = () => {
   const [interviewers, setInterviewers] = useState([]);
@@ -84,39 +57,13 @@ const Leaderboard = () => {
     getLeaderboard();
   }, [showToast]);
 
-  /* ── helpers ── */
-  const avatar = (name, pic) =>
-    pic ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "U")}&background=1a2744&color=fff&rounded=true&size=256`;
-
   if (isLoading) {
     return (
       <DashboardLayout>
         <DashboardContainer>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              height: "40vh",
-              flexDirection: "column",
-              gap: 16,
-            }}
-          >
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: "50%",
-                border: "3px solid rgba(47,125,255,0.15)",
-                borderTop: "3px solid #4C8EFF",
-                animation: "lb-spin 1s linear infinite",
-              }}
-            />
-            <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 14 }}>
-              Loading rankings…
-            </p>
-            <style>{`@keyframes lb-spin{to{transform:rotate(360deg)}}`}</style>
+          <div className="flex flex-col items-center justify-center h-[45vh] gap-4">
+            <div className="ps-spinner" />
+            <p className="text-[#a8a298] text-sm">Loading rankings…</p>
           </div>
         </DashboardContainer>
       </DashboardLayout>
@@ -129,339 +76,109 @@ const Leaderboard = () => {
   return (
     <DashboardLayout>
       <DashboardContainer>
-        <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-          .lb-root * { box-sizing:border-box; font-family:'Inter',-apple-system,sans-serif; }
-
-          /* podium card */
-          .podium-card {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            border-radius: 24px;
-            padding: 28px 20px 22px;
-            cursor: pointer;
-            transition: transform 0.22s ease, box-shadow 0.22s ease;
-            text-decoration: none;
-          }
-          .podium-card:hover { transform: translateY(-6px); }
-
-          /* list row */
-          .list-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 20px;
-            border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.06);
-            background: rgba(255,255,255,0.025);
-            cursor: pointer;
-            transition: background 0.18s, transform 0.18s;
-          }
-          .list-row:hover {
-            background: rgba(255,255,255,0.05);
-            transform: translateX(3px);
-          }
-
-          .view-btn {
-            width: 34px; height: 34px;
-            border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(255,255,255,0.04);
-            color: rgba(255,255,255,0.4);
-            display: flex; align-items:center; justify-content:center;
-            transition: background 0.18s, color 0.18s, border-color 0.18s;
-            cursor: pointer;
-          }
-          .list-row:hover .view-btn {
-            background: rgba(47,125,255,0.2);
-            border-color: rgba(47,125,255,0.4);
-            color: #4C8EFF;
-          }
-
-          @keyframes lb-fadeup {
-            from { opacity:0; transform:translateY(14px); }
-            to   { opacity:1; transform:translateY(0); }
-          }
-          .lb-fade   { animation: lb-fadeup 0.35s ease both; }
-          .lb-fade-1 { animation: lb-fadeup 0.35s 0.06s ease both; }
-          .lb-fade-2 { animation: lb-fadeup 0.35s 0.12s ease both; }
-          .lb-fade-3 { animation: lb-fadeup 0.35s 0.18s ease both; }
-        `}</style>
-
-        <div
-          className="lb-root"
-          style={{
-            width: "100%",
-            maxWidth: 960,
-            margin: "0 auto",
-            paddingBottom: 48,
-            paddingTop: 4,
-            display: "flex",
-            flexDirection: "column",
-            gap: 0,
-          }}
-        >
-          {/* ══ HEADER ══ */}
-          <div
-            className="lb-fade"
-            style={{ textAlign: "center", marginBottom: 44 }}
-          >
-            {/* Animated trophy icon */}
-            <div
-              style={{
-                width: 68,
-                height: 68,
-                borderRadius: 20,
-                background: "rgba(245,158,11,0.12)",
-                border: "1px solid rgba(245,158,11,0.25)",
-                boxShadow: "0 0 36px rgba(245,158,11,0.18)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#F59E0B",
-                fontSize: 28,
-                margin: "0 auto 20px",
-              }}
-            >
+        <div className="w-full max-w-5xl mx-auto pb-12 pt-1 flex flex-col">
+          {/* Header */}
+          <div className="text-center mb-12 fade-in">
+            <div className="w-16 h-16 rounded-2xl bg-[#df9a32]/14 border border-[#df9a32]/30 shadow-[0_0_32px_rgba(223,154,50,0.16)] flex items-center justify-center text-[#f0b452] text-2xl mx-auto mb-5">
               <FaTrophy />
             </div>
-
             <h1
-              style={{
-                fontSize: 32,
-                fontWeight: 800,
-                color: "#fff",
-                letterSpacing: "-0.6px",
-                marginBottom: 10,
-              }}
+              className="text-3xl font-bold text-[#f5f2ec] tracking-tight mb-2"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Top Interviewers
             </h1>
-            <p
-              style={{
-                fontSize: 14,
-                color: "rgba(255,255,255,0.38)",
-                maxWidth: 440,
-                margin: "0 auto",
-                lineHeight: 1.6,
-              }}
-            >
-              The highest-rated professionals on PrepStack, ranked by peer
-              reviews and sessions completed.
+            <p className="text-[14px] text-[#a8a298] max-w-md mx-auto leading-relaxed">
+              The highest-rated mentors on PrepStack, ranked by peer reviews and completed mock sessions.
             </p>
           </div>
 
           {interviewers.length === 0 ? (
-            <div
-              style={{
-                textAlign: "center",
-                padding: "56px 24px",
-                borderRadius: 20,
-                border: "1px solid rgba(255,255,255,0.07)",
-                background: "rgba(255,255,255,0.02)",
-                color: "rgba(255,255,255,0.3)",
-                fontSize: 14,
-              }}
-            >
-              No ranked interviewers yet. Check back soon!
+            <div className="glass-card rounded-2xl p-14 text-center flex flex-col items-center">
+              <img
+                src="/images/empty-interviews.svg"
+                alt="No ranked interviewers yet"
+                className="w-40 h-32 object-contain mb-3 opacity-80"
+                loading="lazy"
+              />
+              <p className="text-[#a8a298] text-sm">
+                No ranked interviewers yet. Check back soon!
+              </p>
             </div>
           ) : (
             <>
-              {/* ══ PODIUM — TOP 3 ══ */}
-              {/* Re-order visually: 2nd | 1st | 3rd  */}
-              <div
-                className="lb-fade-1"
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3,1fr)",
-                  gap: 16,
-                  alignItems: "flex-end" /* podium step effect */,
-                  marginBottom: 28,
-                }}
-              >
-                {/* We render in podium order: index 1, 0, 2 */}
+              {/* Podium */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end mb-10 fade-in stagger-1">
                 {[1, 0, 2].map((dataIdx) => {
                   const user = topThree[dataIdx];
-                  if (!user) return <div key={dataIdx} />;
+                  if (!user) return <div key={dataIdx} className="hidden md:block" />;
 
                   const r = RANKS[dataIdx];
-                  /* podium heights: 1st tallest, 2nd/3rd shorter */
-                  const podiumPad =
-                    dataIdx === 0 ? "36px 20px 24px" : "24px 20px 20px";
 
                   return (
                     <div
                       key={user._id}
-                      className="podium-card"
                       onClick={() => navigate(`/interviewers/${user._id}`)}
+                      className={`rounded-3xl flex flex-col items-center text-center cursor-pointer hover-lift ${
+                        dataIdx === 0 ? "px-6 pt-9 pb-7 md:-mt-5" : "px-5 pt-7 pb-6"
+                      }`}
                       style={{
-                        background: `linear-gradient(160deg, ${r.bgFrom} 0%, rgba(13,17,30,0.7) 100%)`,
+                        background: `linear-gradient(160deg, ${r.bgFrom} 0%, rgba(29,28,25,0.92) 100%)`,
                         border: `1px solid ${r.border}`,
-                        boxShadow: `0 0 32px ${r.glow}, 0 8px 24px rgba(0,0,0,0.4)`,
-                        padding: podiumPad,
-                        /* extra lift for 1st place */
-                        marginTop: dataIdx === 0 ? -20 : 0,
+                        boxShadow: `0 12px 32px rgba(0,0,0,0.35), 0 0 28px ${r.glow}`,
                       }}
                     >
-                      {/* Rank badge — top-centre, INSIDE the card flow */}
                       <div
+                        className="w-12 h-12 rounded-full flex items-center justify-center mb-4"
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 5,
-                          width: 48,
-                          height: 48,
-                          borderRadius: "50%",
                           background: r.badgeBg,
                           border: `1.5px solid ${r.border}`,
                           color: r.color,
-                          boxShadow:
-                            dataIdx === 0 ? `0 0 20px ${r.glow}` : "none",
-                          marginBottom: 14,
-                          fontSize: dataIdx === 0 ? 20 : 17,
                         }}
                       >
                         {r.icon}
                       </div>
 
-                      {/* Avatar */}
                       <div
+                        className="rounded-full p-[3px] mb-3.5"
                         style={{
-                          width: dataIdx === 0 ? 88 : 72,
-                          height: dataIdx === 0 ? 88 : 72,
-                          borderRadius: "50%",
-                          padding: 3,
-                          background: `linear-gradient(135deg, ${r.ringColor}, transparent)`,
-                          marginBottom: 14,
-                          flexShrink: 0,
+                          width: dataIdx === 0 ? 88 : 74,
+                          height: dataIdx === 0 ? 88 : 74,
+                          background: `linear-gradient(135deg, ${r.color}, transparent)`,
                         }}
                       >
-                        <img
-                          src={avatar(user.name, user.profilePicture)}
-                          alt={user.name}
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = avatar(user.name);
-                          }}
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            borderRadius: "50%",
-                            objectFit: "cover",
-                            background: "#0b1221",
-                            display: "block",
-                          }}
+                        <Avatar
+                          src={user.profilePicture}
+                          name={user.name}
+                          className="w-full h-full rounded-full"
+                          textClassName="text-xl font-bold"
                         />
                       </div>
 
-                      {/* Name */}
-                      <h3
-                        style={{
-                          fontSize: dataIdx === 0 ? 17 : 15,
-                          fontWeight: 800,
-                          color: "#fff",
-                          letterSpacing: "-0.3px",
-                          marginBottom: 4,
-                          width: "100%",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
+                      <h3 className="text-[17px] font-bold text-[#f5f2ec] truncate w-full mb-1">
                         {user.name}
                       </h3>
-
-                      {/* Category */}
-                      <p
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: r.color,
-                          marginBottom: 16,
-                          opacity: 0.85,
-                        }}
-                      >
+                      <p className="text-[12px] font-semibold mb-4" style={{ color: r.color }}>
                         {user.category || "General"}
                       </p>
 
-                      {/* Stats pill */}
-                      <div
-                        style={{
-                          width: "100%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-around",
-                          padding: "10px 12px",
-                          borderRadius: 12,
-                          background: "rgba(0,0,0,0.25)",
-                          border: "1px solid rgba(255,255,255,0.06)",
-                          gap: 8,
-                        }}
-                      >
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: 10,
-                              color: "rgba(255,255,255,0.35)",
-                              textTransform: "uppercase",
-                              letterSpacing: "0.07em",
-                              fontWeight: 700,
-                              marginBottom: 4,
-                            }}
-                          >
+                      <div className="w-full grid grid-cols-2 divide-x divide-[#f5f0e8]/[0.08] py-2.5 px-3 rounded-xl bg-[#141413]/70 border border-[#f5f0e8]/[0.06]">
+                        <div>
+                          <p className="text-[10px] text-[#888278] uppercase tracking-wider font-bold mb-1">
                             Rating
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 4,
-                              justifyContent: "center",
-                            }}
-                          >
-                            <FaStar size={11} style={{ color: "#F59E0B" }} />
-                            <span
-                              style={{
-                                fontSize: 14,
-                                fontWeight: 800,
-                                color: "#fff",
-                              }}
-                            >
+                          </p>
+                          <div className="flex items-center justify-center gap-1">
+                            <FaStar size={11} className="text-[#f0b452]" />
+                            <span className="text-[14px] font-bold text-[#f5f2ec] tabular-nums">
                               {user.rating.toFixed(1)}
                             </span>
                           </div>
                         </div>
-                        <div
-                          style={{
-                            width: 1,
-                            height: 28,
-                            background: "rgba(255,255,255,0.08)",
-                          }}
-                        />
-                        <div style={{ textAlign: "center" }}>
-                          <div
-                            style={{
-                              fontSize: 10,
-                              color: "rgba(255,255,255,0.35)",
-                              textTransform: "uppercase",
-                              letterSpacing: "0.07em",
-                              fontWeight: 700,
-                              marginBottom: 4,
-                            }}
-                          >
-                            Reviews
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              fontWeight: 800,
-                              color: "#fff",
-                            }}
-                          >
+                        <div>
+                          <p className="text-[10px] text-[#888278] uppercase tracking-wider font-bold mb-1">
+                            Sessions
+                          </p>
+                          <span className="text-[14px] font-bold text-[#f5f2ec] tabular-nums">
                             {user.interviewsTaken}
                           </span>
                         </div>
@@ -471,47 +188,15 @@ const Leaderboard = () => {
                 })}
               </div>
 
-              {/* ══ RANKED LIST — 4+ ══ */}
+              {/* Ranked list 4+ */}
               {theRest.length > 0 && (
-                <div
-                  className="lb-fade-2"
-                  style={{ display: "flex", flexDirection: "column", gap: 8 }}
-                >
-                  {/* Section label */}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      marginBottom: 4,
-                      marginTop: 4,
-                    }}
-                  >
-                    <div
-                      style={{
-                        flex: 1,
-                        height: 1,
-                        background: "rgba(255,255,255,0.07)",
-                      }}
-                    />
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: "rgba(255,255,255,0.25)",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.1em",
-                      }}
-                    >
+                <div className="flex flex-col gap-2.5 fade-in stagger-2">
+                  <div className="flex items-center gap-3 my-2">
+                    <div className="flex-1 h-px bg-[#f5f0e8]/[0.08]" />
+                    <span className="text-[11px] font-bold text-[#888278] uppercase tracking-widest">
                       More Interviewers
                     </span>
-                    <div
-                      style={{
-                        flex: 1,
-                        height: 1,
-                        background: "rgba(255,255,255,0.07)",
-                      }}
-                    />
+                    <div className="flex-1 h-px bg-[#f5f0e8]/[0.08]" />
                   </div>
 
                   {theRest.map((user, idx) => {
@@ -519,149 +204,51 @@ const Leaderboard = () => {
                     return (
                       <div
                         key={user._id}
-                        className="list-row"
                         onClick={() => navigate(`/interviewers/${user._id}`)}
+                        className="group flex items-center justify-between px-5 py-3.5 rounded-2xl border border-[#f5f0e8]/[0.07] bg-[#1d1c19]/75 hover:bg-[#252320] hover:border-[#e07b53]/30 cursor-pointer transition-all"
                       >
-                        {/* Left: rank + avatar + info */}
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 14,
-                          }}
-                        >
-                          {/* Rank number */}
-                          <div
-                            style={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: 10,
-                              background: "rgba(255,255,255,0.04)",
-                              border: "1px solid rgba(255,255,255,0.08)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontSize: 13,
-                              fontWeight: 800,
-                              color: "rgba(255,255,255,0.35)",
-                              flexShrink: 0,
-                            }}
-                          >
+                        <div className="flex items-center gap-4 min-w-0">
+                          <div className="w-9 h-9 rounded-lg bg-[#141413] border border-[#f5f0e8]/[0.08] flex items-center justify-center text-[12.5px] font-bold text-[#a8a298] shrink-0">
                             #{rank}
                           </div>
-
-                          {/* Avatar */}
-                          <img
-                            src={avatar(user.name, user.profilePicture)}
-                            alt={user.name}
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = avatar(user.name);
-                            }}
-                            style={{
-                              width: 42,
-                              height: 42,
-                              borderRadius: 12,
-                              objectFit: "cover",
-                              background: "#0b1221",
-                              border: "1px solid rgba(255,255,255,0.08)",
-                              flexShrink: 0,
-                            }}
+                          <Avatar
+                            src={user.profilePicture}
+                            name={user.name}
+                            className="w-10 h-10 rounded-xl border border-[#f5f0e8]/[0.08]"
+                            textClassName="text-xs font-bold"
                           />
-
-                          {/* Name + category */}
-                          <div>
-                            <p
-                              style={{
-                                fontSize: 14,
-                                fontWeight: 700,
-                                color: "#fff",
-                                marginBottom: 2,
-                              }}
-                            >
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-bold text-[#f5f2ec] truncate">
                               {user.name}
                             </p>
-                            <p
-                              style={{
-                                fontSize: 12,
-                                color: "rgba(255,255,255,0.38)",
-                                fontWeight: 500,
-                              }}
-                            >
+                            <p className="text-[12px] text-[#a8a298] truncate">
                               {user.category || "General"}
                             </p>
                           </div>
                         </div>
 
-                        {/* Right: stats + arrow */}
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 24,
-                          }}
-                        >
-                          {/* Rating */}
-                          <div style={{ textAlign: "right" }}>
-                            <p
-                              style={{
-                                fontSize: 10,
-                                color: "rgba(255,255,255,0.3)",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.07em",
-                                fontWeight: 700,
-                                marginBottom: 3,
-                              }}
-                            >
+                        <div className="flex items-center gap-6 shrink-0">
+                          <div className="text-right">
+                            <p className="text-[10px] text-[#888278] uppercase tracking-wider font-bold">
                               Rating
                             </p>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 4,
-                                justifyContent: "flex-end",
-                              }}
-                            >
-                              <FaStar size={10} style={{ color: "#F59E0B" }} />
-                              <span
-                                style={{
-                                  fontSize: 13,
-                                  fontWeight: 700,
-                                  color: "#fff",
-                                }}
-                              >
+                            <div className="flex items-center justify-end gap-1">
+                              <FaStar size={10} className="text-[#f0b452]" />
+                              <span className="text-[13px] font-bold text-[#f5f2ec] tabular-nums">
                                 {user.rating.toFixed(2)}
                               </span>
                             </div>
                           </div>
-                          {/* Sessions */}
-                          <div style={{ textAlign: "right" }}>
-                            <p
-                              style={{
-                                fontSize: 10,
-                                color: "rgba(255,255,255,0.3)",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.07em",
-                                fontWeight: 700,
-                                marginBottom: 3,
-                              }}
-                            >
+                          <div className="text-right hidden sm:block">
+                            <p className="text-[10px] text-[#888278] uppercase tracking-wider font-bold">
                               Sessions
                             </p>
-                            <span
-                              style={{
-                                fontSize: 13,
-                                fontWeight: 700,
-                                color: "#fff",
-                              }}
-                            >
+                            <span className="text-[13px] font-bold text-[#f5f2ec] tabular-nums">
                               {user.interviewsTaken}
                             </span>
                           </div>
-                          {/* Arrow */}
-                          <div className="view-btn">
-                            <FaChevronRight size={11} />
+                          <div className="w-8 h-8 rounded-full border border-[#f5f0e8]/[0.1] bg-[#141413] text-[#a8a298] group-hover:bg-[#c85a32]/20 group-hover:border-[#e07b53]/40 group-hover:text-[#e07b53] flex items-center justify-center transition-colors">
+                            <FaChevronRight size={10} />
                           </div>
                         </div>
                       </div>

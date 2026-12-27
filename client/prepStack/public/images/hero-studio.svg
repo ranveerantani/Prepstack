@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <radialGradient id="lamp-warm" cx="0.72" cy="0.18" r="0.65">
+      <stop offset="0%" stop-color="#DF9A32" stop-opacity="0.28" />
+      <stop offset="45%" stop-color="#C85A32" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#141413" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="terra-glow" cx="0.2" cy="0.82" r="0.55">
+      <stop offset="0%" stop-color="#C85A32" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#141413" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="screen-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22201D" />
+      <stop offset="100%" stop-color="#161513" />
+    </linearGradient>
+    <linearGradient id="terra-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D96B42" />
+      <stop offset="100%" stop-color="#B84A24" />
+    </linearGradient>
+    <linearGradient id="sage-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#52C894" />
+      <stop offset="100%" stop-color="#34A876" />
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#F5F2EC" fill-opacity="0.06" />
+    </pattern>
+    <filter id="card-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.55" />
+    </filter>
+  </defs>
+
+  <!-- Studio Canvas -->
+  <rect width="800" height="500" rx="24" fill="#141413" />
+  <rect width="800" height="500" rx="24" fill="url(#dots)" />
+  <rect width="800" height="500" rx="24" fill="url(#lamp-warm)" />
+  <rect width="800" height="500" rx="24" fill="url(#terra-glow)" />
+
+  <!-- Subtle architectural frame lines -->
+  <path d="M40 70 H760 M40 430 H760" stroke="#F5F2EC" stroke-opacity="0.06" stroke-width="1" />
+  <path d="M90 36 V464 M710 36 V464" stroke="#F5F2EC" stroke-opacity="0.04" stroke-width="1" />
+
+  <!-- Main Workspace Window -->
+  <g filter="url(#card-shadow)">
+    <rect x="64" y="54" width="672" height="392" rx="18" fill="url(#screen-bg)" stroke="#F5F2EC" stroke-opacity="0.12" stroke-width="1.2" />
+    <!-- Top Chrome -->
+    <rect x="64" y="54" width="672" height="42" rx="18" fill="#1A1916" />
+    <rect x="64" y="78" width="672" height="18" fill="#1A1916" />
+    <line x1="64" y1="96" x2="736" y2="96" stroke="#F5F2EC" stroke-opacity="0.08" />
+
+    <!-- Traffic dots -->
+    <circle cx="92" cy="75" r="5" fill="#D95862" fill-opacity="0.85" />
+    <circle cx="110" cy="75" r="5" fill="#DF9A32" fill-opacity="0.85" />
+    <circle cx="128" cy="75" r="5" fill="#34A876" fill-opacity="0.85" />
+
+    <!-- Session pill -->
+    <rect x="318" y="64" width="164" height="22" rx="11" fill="#252320" stroke="#F5F2EC" stroke-opacity="0.08" />
+    <circle cx="334" cy="75" r="3.5" fill="#34A876" />
+    <rect x="346" y="72" width="84" height="6" rx="3" fill="#D4CFC6" fill-opacity="0.7" />
+    <rect x="440" y="72" width="28" height="6" rx="3" fill="#E07B53" fill-opacity="0.8" />
+
+    <!-- Left Pane: Code Editor -->
+    <rect x="86" y="116" width="388" height="260" rx="12" fill="#111110" stroke="#F5F2EC" stroke-opacity="0.07" />
+    <!-- Editor tab -->
+    <rect x="98" y="128" width="96" height="22" rx="6" fill="#252320" />
+    <circle cx="111" cy="139" r="3" fill="#E07B53" />
+    <rect x="120" y="136" width="60" height="6" rx="3" fill="#F5F2EC" fill-opacity="0.75" />
+    <rect x="206" y="136" width="46" height="6" rx="3" fill="#A8A298" fill-opacity="0.35" />
+
+    <!-- Code lines (warm editorial syntax colors) -->
+    <g opacity="0.92">
+      <!-- Line numbers -->
+      <rect x="102" y="170" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+      <rect x="102" y="192" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+      <rect x="102" y="214" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+      <rect x="102" y="236" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+      <rect x="102" y="258" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+      <rect x="102" y="280" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+      <rect x="102" y="302" width="10" height="5" rx="2" fill="#888278" fill-opacity="0.4" />
+
+      <!-- Syntax tokens -->
+      <rect x="126" y="169" width="52" height="7" rx="3.5" fill="#E07B53" />
+      <rect x="186" y="169" width="84" height="7" rx="3.5" fill="#F0B452" />
+      <rect x="278" y="169" width="46" height="7" rx="3.5" fill="#D4CFC6" fill-opacity="0.6" />
+
+      <rect x="142" y="191" width="38" height="7" rx="3.5" fill="#E07B53" fill-opacity="0.85" />
+      <rect x="188" y="191" width="60" height="7" rx="3.5" fill="#F5F2EC" fill-opacity="0.8" />
+      <rect x="256" y="191" width="94" height="7" rx="3.5" fill="#52C894" fill-opacity="0.8" />
+
+      <rect x="142" y="213" width="32" height="7" rx="3.5" fill="#E07B53" fill-opacity="0.85" />
+      <rect x="182" y="213" width="108" height="7" rx="3.5" fill="#D4CFC6" fill-opacity="0.55" />
+      <rect x="298" y="213" width="54" height="7" rx="3.5" fill="#F0B452" fill-opacity="0.8" />
+
+      <rect x="158" y="235" width="76" height="7" rx="3.5" fill="#7F979E" fill-opacity="0.9" />
+      <rect x="242" y="235" width="110" height="7" rx="3.5" fill="#52C894" fill-opacity="0.7" />
+
+      <rect x="158" y="257" width="44" height="7" rx="3.5" fill="#E07B53" />
+      <rect x="210" y="257" width="66" height="7" rx="3.5" fill="#F5F2EC" fill-opacity="0.7" />
+
+      <rect x="142" y="279" width="20" height="7" rx="3.5" fill="#D4CFC6" fill-opacity="0.45" />
+      <rect x="126" y="301" width="16" height="7" rx="3.5" fill="#D4CFC6" fill-opacity="0.45" />
+      <!-- Cursor -->
+      <rect x="148" y="298" width="2.5" height="13" rx="1" fill="#E07B53" />
+    </g>
+
+    <!-- Output strip inside editor -->
+    <rect x="100" y="328" width="360" height="36" rx="8" fill="#181715" stroke="#34A876" stroke-opacity="0.28" />
+    <circle cx="118" cy="346" r="5" fill="#34A876" fill-opacity="0.25" />
+    <circle cx="118" cy="346" r="2.2" fill="#52C894" />
+    <rect x="132" y="343" width="118" height="6" rx="3" fill="#52C894" fill-opacity="0.85" />
+    <rect x="388" y="338" width="60" height="16" rx="5" fill="url(#sage-bar)" fill-opacity="0.22" />
+    <rect x="401" y="343" width="34" height="5" rx="2.5" fill="#52C894" />
+
+    <!-- Right Pane: Two Warm Video Tiles -->
+    <!-- Interviewer Tile -->
+    <rect x="492" y="116" width="222" height="122" rx="12" fill="#231D19" stroke="#E07B53" stroke-opacity="0.32" stroke-width="1.2" />
+    <circle cx="603" cy="166" r="28" fill="#6E3522" stroke="#E07B53" stroke-opacity="0.5" stroke-width="1.5" />
+    <circle cx="603" cy="158" r="9" fill="#FBE9E2" fill-opacity="0.9" />
+    <path d="M586 184 C586 173, 620 173, 620 184" fill="#FBE9E2" fill-opacity="0.85" />
+    <rect x="504" y="210" width="76" height="18" rx="9" fill="#111110" fill-opacity="0.72" />
+    <circle cx="516" cy="219" r="3" fill="#34A876" />
+    <rect x="525" y="216" width="44" height="6" rx="3" fill="#F5F2EC" fill-opacity="0.85" />
+
+    <!-- Candidate Tile -->
+    <rect x="492" y="254" width="222" height="122" rx="12" fill="#1C201E" stroke="#F5F2EC" stroke-opacity="0.1" />
+    <circle cx="603" cy="304" r="28" fill="#4D5F56" stroke="#52C894" stroke-opacity="0.45" stroke-width="1.5" />
+    <circle cx="603" cy="296" r="9" fill="#EBF2EE" fill-opacity="0.9" />
+    <path d="M586 322 C586 311, 620 311, 620 322" fill="#EBF2EE" fill-opacity="0.85" />
+    <rect x="504" y="348" width="60" height="18" rx="9" fill="#111110" fill-opacity="0.72" />
+    <circle cx="516" cy="357" r="3" fill="#DF9A32" />
+    <rect x="525" y="354" width="28" height="6" rx="3" fill="#F5F2EC" fill-opacity="0.85" />
+
+    <!-- Bottom Controls Bar -->
+    <rect x="262" y="392" width="276" height="36" rx="18" fill="#161513" stroke="#F5F2EC" stroke-opacity="0.1" />
+    <circle cx="302" cy="410" r="11" fill="#252320" />
+    <circle cx="302" cy="410" r="3.5" fill="#F5F2EC" fill-opacity="0.8" />
+    <circle cx="342" cy="410" r="11" fill="#252320" />
+    <rect x="336" y="406" width="12" height="8" rx="2" fill="#F5F2EC" fill-opacity="0.8" />
+    <circle cx="382" cy="410" r="11" fill="#C85A32" fill-opacity="0.22" stroke="#E07B53" stroke-opacity="0.5" />
+    <rect x="376" y="406" width="12" height="8" rx="1.5" fill="#E07B53" />
+    <rect x="418" y="399" width="96" height="22" rx="11" fill="url(#terra-bar)" />
+    <rect x="440" y="407" width="52" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.92" />
+  </g>
+
+  <!-- Floating Warm Review Card (editorial depth) -->
+  <g filter="url(#card-shadow)">
+    <rect x="34" y="330" width="186" height="84" rx="14" fill="#1D1C19" stroke="#E07B53" stroke-opacity="0.32" />
+    <circle cx="62" cy="358" r="12" fill="#C85A32" fill-opacity="0.22" />
+    <path d="M62 351 L64 355.5 L69 356 L65.2 359.3 L66.3 364 L62 361.4 L57.7 364 L58.8 359.3 L55 356 L60 355.5 Z" fill="#F0B452" />
+    <rect x="82" y="350" width="84" height="7" rx="3.5" fill="#F5F2EC" fill-opacity="0.9" />
+    <rect x="82" y="363" width="56" height="5" rx="2.5" fill="#A8A298" fill-opacity="0.6" />
+    <rect x="50" y="384" width="146" height="5" rx="2.5" fill="#D4CFC6" fill-opacity="0.35" />
+    <rect x="50" y="395" width="108" height="5" rx="2.5" fill="#D4CFC6" fill-opacity="0.25" />
+  </g>
+
+  <!-- Floating Live Match Pill (top right) -->
+  <g filter="url(#card-shadow)">
+    <rect x="610" y="24" width="154" height="44" rx="12" fill="#1D1C19" stroke="#34A876" stroke-opacity="0.32" />
+    <circle cx="634" cy="46" r="6" fill="#34A876" fill-opacity="0.22" />
+    <circle cx="634" cy="46" r="3" fill="#52C894" />
+    <rect x="648" y="38" width="90" height="6" rx="3" fill="#F5F2EC" fill-opacity="0.88" />
+    <rect x="648" y="49" width="60" height="5" rx="2.5" fill="#A8A298" fill-opacity="0.65" />
+  </g>
+</svg>

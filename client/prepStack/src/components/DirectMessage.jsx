@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { fetchWithAuth } from "../api/api";
+import Avatar from "./ui/Avatar";
 
 const formatMessageTime = (value) => {
   if (!value) return null;
@@ -22,9 +23,9 @@ const formatDayLabel = (value) => {
 
 const MessageSkeleton = () => (
   <div className="flex flex-col gap-3 px-1 py-2">
-    <div className="h-9 w-1/2 rounded-2xl bg-white/[0.05] animate-pulse self-start" />
-    <div className="h-9 w-2/5 rounded-2xl bg-white/[0.05] animate-pulse self-end" />
-    <div className="h-9 w-1/3 rounded-2xl bg-white/[0.05] animate-pulse self-start" />
+    <div className="h-9 w-1/2 rounded-2xl ps-skeleton self-start" />
+    <div className="h-9 w-2/5 rounded-2xl ps-skeleton self-end" />
+    <div className="h-9 w-1/3 rounded-2xl ps-skeleton self-start" />
   </div>
 );
 
@@ -49,7 +50,6 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const scrollAnchorRef = useRef(null);
 
-  // 1. Fetch history when chat opens
   useEffect(() => {
     const fetchHistory = async () => {
       setIsLoadingHistory(true);
@@ -65,15 +65,11 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
     if (profileUserId) fetchHistory();
   }, [profileUserId]);
 
-  // 2. Receive live messages
   useEffect(() => {
     if (!socket) return;
 
     const handleReceiveMsg = (newMsg) => {
-      if (
-        newMsg.senderId === profileUserId ||
-        newMsg.receiverId === profileUserId
-      ) {
+      if (newMsg.senderId === profileUserId || newMsg.receiverId === profileUserId) {
         setMessages((prev) => [...prev, newMsg]);
       }
     };
@@ -87,7 +83,6 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
     };
   }, [socket, profileUserId]);
 
-  // Keep the latest message in view
   useEffect(() => {
     scrollAnchorRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -95,66 +90,50 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
     });
   }, [messages, profileUserId]);
 
-  // 3. Send message
   const sendDM = () => {
     if (!textInput.trim()) return;
-
-    if (!socket || !currentUser) {
-      alert(
-        "Chat server is not connected. Please refresh or check your login.",
-      );
-      console.error("Socket is null!");
-      return;
-    }
+    if (!socket || !currentUser) return;
 
     socket.emit("send-direct-message", {
       senderId: currentUser._id,
       receiverId: profileUserId,
       text: textInput,
     });
-
     setTextInput("");
   };
 
   const contactName = contact?.name || "this conversation";
-  const contactAvatar =
-    contact?.profilePicture ||
-    (contact?.name &&
-      `https://ui-avatars.com/api/?name=${contact.name}&background=2F7DFF&color=fff`);
 
   return (
     <div className="flex flex-col h-full w-full bg-transparent font-sans">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#070b14] border-b border-white/[0.07] shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 bg-[#161513] border-b border-[#f5f0e8]/[0.07] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          {contactAvatar ? (
-            <img
-              src={contactAvatar}
-              alt={contact.name}
-              className="w-9 h-9 rounded-full object-cover border border-white/10 shrink-0"
-            />
-          ) : (
-            <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 shrink-0" />
-          )}
+          <Avatar
+            src={contact?.profilePicture}
+            name={contact?.name || "User"}
+            className="w-9 h-9 rounded-full border border-[#f5f0e8]/10"
+            textClassName="text-[11px] font-bold"
+          />
           <div className="min-w-0">
-            <h3 className="text-white font-semibold text-[14px] truncate">
+            <h3 className="text-[#f5f2ec] font-semibold text-[14px] truncate">
               {contact?.name || "Live Chat"}
             </h3>
             {contact?.role && (
-              <p className="text-slate-500 text-[11.5px] capitalize truncate">
+              <p className="text-[#888278] text-[11.5px] capitalize truncate">
                 {contact.role}
               </p>
             )}
           </div>
         </div>
-  
+
         {typeof contact?.isOnline === "boolean" && (
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#a8a298] shrink-0">
             <span
               className={`w-1.5 h-1.5 rounded-full ${
                 contact.isOnline
-                  ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]"
-                  : "bg-slate-600"
+                  ? "bg-[#52c894] shadow-[0_0_6px_rgba(52,168,118,0.8)]"
+                  : "bg-[#888278]"
               }`}
             />
             {contact.isOnline ? "Online" : "Offline"}
@@ -167,26 +146,17 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
         {isLoadingHistory ? (
           <MessageSkeleton />
         ) : messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-500">
-            <div className="w-12 h-12 rounded-full bg-white/[0.03] border border-white/5 flex items-center justify-center mb-3">
-              <svg
-                className="w-6 h-6 opacity-50"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                />
-              </svg>
-            </div>
-            <p className="text-[13.5px] font-medium text-slate-400">
+          <div className="flex-1 flex flex-col items-center justify-center text-center text-[#888278]">
+            <img
+              src="/images/empty-interviews.svg"
+              alt="No messages yet"
+              className="w-28 h-24 object-contain mb-3 opacity-80"
+              loading="lazy"
+            />
+            <p className="text-[13.5px] font-medium text-[#d4cfc6]">
               No messages yet
             </p>
-            <p className="text-[12px] text-slate-600 mt-1 max-w-[200px]">
+            <p className="text-[12px] text-[#888278] mt-1 max-w-[220px]">
               Say hello to {contactName} to start the conversation.
             </p>
           </div>
@@ -205,45 +175,43 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
               <React.Fragment key={msg._id || msg.id || index}>
                 {showDayDivider && (
                   <div className="flex items-center gap-3 my-3">
-                    <div className="flex-1 h-px bg-white/[0.06]" />
-                    <span className="text-[11px] text-slate-600 shrink-0">
+                    <div className="flex-1 h-px bg-[#f5f0e8]/[0.07]" />
+                    <span className="text-[11px] text-[#888278] shrink-0">
                       {dayLabel}
                     </span>
-                    <div className="flex-1 h-px bg-white/[0.06]" />
+                    <div className="flex-1 h-px bg-[#f5f0e8]/[0.07]" />
                   </div>
                 )}
                 <div
-                  className={`flex items-end gap-2 max-w-[75%] ${
+                  className={`flex items-end gap-2 max-w-[75%] fade-in ${
                     isMine ? "self-end flex-row-reverse" : "self-start"
                   } ${startsGroup ? "mt-3" : "mt-0.5"}`}
                 >
                   {!isMine && (
                     <div className="w-6 h-6 shrink-0">
-                      {endsGroup &&
-                        (contactAvatar ? (
-                          <img
-                            src={contactAvatar}
-                            alt={contact?.name}
-                            className="w-6 h-6 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-6 h-6 rounded-full bg-white/10" />
-                        ))}
+                      {endsGroup && (
+                        <Avatar
+                          src={contact?.profilePicture}
+                          name={contact?.name || "U"}
+                          className="w-6 h-6 rounded-full"
+                          textClassName="text-[9px] font-bold"
+                        />
+                      )}
                     </div>
                   )}
                   <div className="min-w-0">
                     <div
                       className={`px-3.5 py-2 text-[13.5px] leading-snug break-words rounded-2xl ${
                         isMine
-                          ? `bg-[#2F7DFF] text-white ${endsGroup ? "rounded-br-md" : ""}`
-                          : `bg-white/[0.07] text-slate-200 ${endsGroup ? "rounded-bl-md" : ""}`
+                          ? `bg-[#b84a24] text-white ${endsGroup ? "rounded-br-md" : ""}`
+                          : `bg-[#252320] text-[#e8e3da] border border-[#f5f0e8]/[0.06] ${endsGroup ? "rounded-bl-md" : ""}`
                       }`}
                     >
                       {msg.text}
                     </div>
                     {endsGroup && formatMessageTime(msg.createdAt) && (
                       <p
-                        className={`text-[10.5px] text-slate-600 mt-1 ${
+                        className={`text-[10.5px] text-[#888278] mt-1 ${
                           isMine ? "text-right" : "text-left"
                         }`}
                       >
@@ -260,22 +228,24 @@ const DirectMessage = ({ socket, currentUser, profileUserId, contact }) => {
       </div>
 
       {/* Composer */}
-      <div className="p-3 bg-[#070b14] border-t border-white/[0.07] flex items-center gap-2 shrink-0">
+      <div className="p-3 bg-[#161513] border-t border-[#f5f0e8]/[0.07] flex items-center gap-2 shrink-0">
         <input
           type="text"
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && sendDM()}
           placeholder="Type a message..."
-          className="flex-1 bg-white/[0.05] border border-white/10 rounded-full px-4 py-2.5 text-[13.5px] text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-[#2F7DFF]/60 focus:border-[#2F7DFF]/60 transition-colors"
+          className="flex-1 bg-[#252320] border border-[#f5f0e8]/[0.1] rounded-full px-4 py-2.5 text-[13.5px] text-[#f5f2ec] placeholder:text-[#888278] focus:outline-none focus:ring-1 focus:ring-[#e07b53]/40 focus:border-[#e07b53]/60 transition-colors"
         />
         <button
+          type="button"
           onClick={sendDM}
           disabled={!textInput.trim()}
-          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+          aria-label="Send message"
+          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all press-feedback ${
             textInput.trim()
-              ? "bg-[#2F7DFF] text-white hover:bg-[#2F7DFF]/90"
-              : "bg-white/[0.05] text-slate-600 cursor-not-allowed"
+              ? "bg-[#b84a24] text-white hover:bg-[#c9562e] cursor-pointer"
+              : "bg-[#252320] text-[#6d675f] cursor-not-allowed"
           }`}
         >
           <SendIcon className="w-4 h-4" />

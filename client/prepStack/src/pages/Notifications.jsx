@@ -9,34 +9,34 @@ const ICON_STYLES = {
   request: {
     icon: FaCalendarCheck,
     label: "Interview",
-    color: "text-[#4C8EFF]",
-    bg: "bg-[#4C8EFF]/15",
-    border: "border-[#4C8EFF]/25",
+    color: "text-[#e07b53]",
+    bg: "bg-[#c85a32]/15",
+    border: "border-[#e07b53]/30",
   },
   review: {
     icon: FaStar,
     label: "Review",
-    color: "text-amber-400",
-    bg: "bg-amber-400/15",
-    border: "border-amber-400/25",
+    color: "text-[#f0b452]",
+    bg: "bg-[#df9a32]/15",
+    border: "border-[#df9a32]/30",
   },
   default: {
     icon: FaBell,
     label: null,
-    color: "text-slate-400",
-    bg: "bg-white/10",
-    border: "border-white/10",
+    color: "text-[#a8a298]",
+    bg: "bg-[#f5f0e8]/[0.06]",
+    border: "border-[#f5f0e8]/[0.1]",
   },
 };
 
 const getIconStyle = (type) => ICON_STYLES[type] || ICON_STYLES.default;
 
 const NotificationSkeleton = () => (
-  <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
-    <div className="w-12 h-12 rounded-full bg-white/[0.06] animate-pulse shrink-0" />
+  <div className="flex items-start gap-4 p-5 rounded-2xl bg-[#1d1c19]/70 border border-[#f5f0e8]/[0.07]">
+    <div className="w-11 h-11 rounded-full ps-skeleton shrink-0" />
     <div className="flex-1 space-y-2 pt-1">
-      <div className="h-3.5 w-1/3 rounded bg-white/[0.06] animate-pulse" />
-      <div className="h-3 w-2/3 rounded bg-white/[0.04] animate-pulse" />
+      <div className="h-3.5 w-1/3 ps-skeleton" />
+      <div className="h-3 w-2/3 ps-skeleton" />
     </div>
   </div>
 );
@@ -45,7 +45,7 @@ const Notifications = () => {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filter, setFilter] = useState("all"); // 'all' | 'unread'
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     fetchNotifications();
@@ -65,7 +65,7 @@ const Notifications = () => {
   const markAllAsRead = async () => {
     try {
       await fetchWithAuth("/notifications/read-all", { method: "PUT" });
-      setNotifications(notifications.map((n) => ({ ...n, read: true })));
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     } catch (err) {
       console.error("Failed to mark all as read:", err);
     }
@@ -74,13 +74,9 @@ const Notifications = () => {
   const handleNotificationClick = async (notif) => {
     if (!notif.read) {
       try {
-        await fetchWithAuth(`/notifications/${notif._id}/read`, {
-          method: "PUT",
-        });
-        setNotifications(
-          notifications.map((n) =>
-            n._id === notif._id ? { ...n, read: true } : n,
-          ),
+        await fetchWithAuth(`/notifications/${notif._id}/read`, { method: "PUT" });
+        setNotifications((prev) =>
+          prev.map((n) => (n._id === notif._id ? { ...n, read: true } : n)),
         );
       } catch (err) {
         console.error("Failed to mark as read:", err);
@@ -117,163 +113,156 @@ const Notifications = () => {
   return (
     <DashboardLayout>
       <DashboardContainer>
-        {/* Full-width wrapper guarantees true centering regardless of the parent's own width */}
-        <div className="w-full flex justify-center px-4 sm:px-6 lg:px-8">
-          <div className="relative flex flex-col w-full max-w-4xl pt-8 mt-6 mb-16">
-            {/* Ambient glow */}
-            <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[radial-gradient(circle,rgba(47,125,255,0.10),transparent_70%)]" />
-
-            {/* Header */}
-            <div className="relative flex justify-between items-start mb-10 gap-4 flex-wrap">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#2F7DFF]/15 border border-[#2F7DFF]/25 flex items-center justify-center shrink-0">
-                  <FaBell className="text-[18px] text-[#4C8EFF]" />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-[28px] font-semibold text-white tracking-tight leading-none">
-                      Notifications
-                    </h1>
-                    {unreadCount > 0 && (
-                      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#4C8EFF] bg-[#4C8EFF]/15 border border-[#4C8EFF]/25 px-2.5 py-0.5 rounded-full">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#4C8EFF]" />
-                        {unreadCount} new
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-slate-400 text-[14px] mt-0.5">
-                    Stay updated on your interviews and account activity.
-                  </p>
-                </div>
+        <div className="w-full max-w-4xl mx-auto pt-2 pb-16">
+          {/* Header */}
+          <div className="flex justify-between items-start mb-8 gap-4 flex-wrap fade-in">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#c85a32]/15 border border-[#e07b53]/30 flex items-center justify-center shrink-0">
+                <FaBell className="text-[18px] text-[#e07b53]" />
               </div>
+              <div>
+                <div className="flex items-center gap-3">
+                  <h1
+                    className="text-[28px] font-bold text-[#f5f2ec] tracking-tight leading-none"
+                    style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                  >
+                    Notifications
+                  </h1>
+                  {unreadCount > 0 && (
+                    <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#e07b53] bg-[#c85a32]/15 border border-[#e07b53]/30 px-2.5 py-0.5 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#e07b53]" />
+                      {unreadCount} new
+                    </span>
+                  )}
+                </div>
+                <p className="text-[#a8a298] text-[14px] mt-1">
+                  Stay updated on your interviews and account activity.
+                </p>
+              </div>
+            </div>
 
+            <button
+              type="button"
+              onClick={markAllAsRead}
+              disabled={unreadCount === 0}
+              className={`flex items-center gap-2 text-[13px] font-semibold px-4 py-2.5 rounded-xl border transition-colors shrink-0 ${
+                unreadCount === 0
+                  ? "text-[#888278] bg-[#1d1c19]/50 border-[#f5f0e8]/[0.06] cursor-not-allowed"
+                  : "text-[#e07b53] hover:text-white bg-[#c85a32]/12 hover:bg-[#b84a24] border-[#e07b53]/30 cursor-pointer"
+              }`}
+            >
+              <FaCheckDouble /> Mark all as read
+            </button>
+          </div>
+
+          {/* Filter tabs */}
+          <div className="flex items-center gap-1 mb-6 bg-[#1d1c19] border border-[#f5f0e8]/[0.08] rounded-xl p-1 w-fit">
+            {[
+              { key: "all", label: "All" },
+              { key: "unread", label: `Unread${unreadCount ? ` (${unreadCount})` : ""}` },
+            ].map((tab) => (
               <button
-                onClick={markAllAsRead}
-                disabled={unreadCount === 0}
-                className={`flex items-center gap-2 text-[13px] font-medium px-4 py-2.5 rounded-xl border transition-colors shrink-0 mt-1 ${
-                  unreadCount === 0
-                    ? "text-slate-600 bg-white/[0.02] border-white/[0.06] cursor-not-allowed"
-                    : "text-[#4C8EFF] hover:text-white bg-[#2F7DFF]/10 hover:bg-[#2F7DFF] border-[#2F7DFF]/25 hover:border-[#2F7DFF]"
+                key={tab.key}
+                type="button"
+                onClick={() => setFilter(tab.key)}
+                className={`px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+                  filter === tab.key
+                    ? "bg-[#b84a24] text-white shadow-sm"
+                    : "text-[#a8a298] hover:text-[#f5f2ec]"
                 }`}
               >
-                <FaCheckDouble /> Mark all as read
+                {tab.label}
               </button>
-            </div>
+            ))}
+          </div>
 
-            {/* Filter tabs */}
-            <div className="flex items-center gap-1 mb-8 bg-white/[0.03] border border-white/[0.06] rounded-xl p-1 w-fit">
-              {[
-                { key: "all", label: "All" },
-                {
-                  key: "unread",
-                  label: `Unread${unreadCount ? ` (${unreadCount})` : ""}`,
-                },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setFilter(tab.key)}
-                  className={`px-4 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                    filter === tab.key
-                      ? "bg-[#2F7DFF] text-white shadow-[0_2px_10px_rgba(47,125,255,0.35)]"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          {/* List */}
+          <div className="flex flex-col gap-3.5">
+            {isLoading ? (
+              <>
+                <NotificationSkeleton />
+                <NotificationSkeleton />
+                <NotificationSkeleton />
+              </>
+            ) : visibleNotifications.length === 0 ? (
+              <div className="p-14 rounded-3xl text-center border border-[#f5f0e8]/[0.07] bg-[#1d1c19]/60 flex flex-col items-center">
+                <img
+                  src="/images/empty-interviews.svg"
+                  alt="No notifications"
+                  className="w-40 h-32 object-contain mb-3 opacity-80"
+                  loading="lazy"
+                />
+                <h3 className="text-xl text-[#f5f2ec] font-semibold mb-1.5">
+                  {filter === "unread" ? "Nothing unread" : "No notifications yet"}
+                </h3>
+                <p className="text-[14px] text-[#a8a298]">
+                  {filter === "unread"
+                    ? "You're all caught up!"
+                    : "Interview and account updates will show up here."}
+                </p>
+              </div>
+            ) : (
+              visibleNotifications.map((notif) => {
+                const style = getIconStyle(notif.type);
+                const Icon = style.icon;
+                return (
+                  <div
+                    key={notif._id}
+                    onClick={() => handleNotificationClick(notif)}
+                    className={`relative flex items-start gap-4 p-5 pl-6 rounded-2xl border transition-all cursor-pointer group overflow-hidden hover-lift ${
+                      notif.read
+                        ? "bg-[#1d1c19]/70 border-[#f5f0e8]/[0.07] hover:bg-[#252320] hover:border-[#f5f0e8]/15"
+                        : "bg-[#241f1b] border-[#e07b53]/35 hover:border-[#e07b53]/55"
+                    }`}
+                  >
+                    {!notif.read && (
+                      <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#c85a32]" />
+                    )}
 
-            {/* Notifications List */}
-            <div className="flex flex-col gap-4">
-              {isLoading ? (
-                <>
-                  <NotificationSkeleton />
-                  <NotificationSkeleton />
-                  <NotificationSkeleton />
-                </>
-              ) : visibleNotifications.length === 0 ? (
-                <div className="p-16 rounded-3xl text-center border border-white/[0.06] bg-white/[0.02] flex flex-col items-center">
-                  <div className="w-16 h-16 bg-white/[0.05] rounded-full flex items-center justify-center mb-4 border border-white/10">
-                    <FaBell className="text-3xl text-slate-500" />
-                  </div>
-                  <h3 className="text-xl text-white font-semibold mb-2">
-                    {filter === "unread"
-                      ? "Nothing unread"
-                      : "No notifications yet"}
-                  </h3>
-                  <p className="text-[14px] text-slate-400">
-                    {filter === "unread"
-                      ? "You've read everything so far."
-                      : "Interview and account updates will show up here."}
-                  </p>
-                </div>
-              ) : (
-                visibleNotifications.map((notif) => {
-                  const style = getIconStyle(notif.type);
-                  const Icon = style.icon;
-                  return (
                     <div
-                      key={notif._id}
-                      onClick={() => handleNotificationClick(notif)}
-                      className={`relative flex items-start gap-4 p-5 pl-6 rounded-2xl border transition-all cursor-pointer group overflow-hidden ${
-                        notif.read
-                          ? "bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.05] hover:border-white/10"
-                          : "bg-[#132038] border-[#2F7DFF]/40 hover:border-[#2F7DFF]/60 shadow-[0_4px_20px_rgba(47,125,255,0.12)]"
-                      }`}
+                      className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 border transition-transform group-hover:scale-105 ${style.bg} ${style.border}`}
                     >
-                      {/* Unread accent bar */}
-                      {!notif.read && (
-                        <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2F7DFF]" />
-                      )}
-
-                      {/* Icon */}
-                      <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border transition-transform group-hover:scale-105 ${style.bg} ${style.border}`}
-                      >
-                        <Icon className={`text-[18px] ${style.color}`} />
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1 min-w-0 pt-0.5">
-                        <div className="flex justify-between items-start mb-1.5 gap-4">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <h3
-                              className={`text-[15px] font-semibold truncate ${
-                                notif.read ? "text-slate-300" : "text-white"
-                              }`}
-                            >
-                              {notif.title}
-                            </h3>
-                            {style.label && (
-                              <span
-                                className={`hidden sm:inline-block text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full shrink-0 ${style.bg} ${style.color} border ${style.border}`}
-                              >
-                                {style.label}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[12px] text-slate-500 whitespace-nowrap shrink-0">
-                            {timeAgo(notif.createdAt)}
-                          </span>
-                        </div>
-                        <p
-                          className={`text-[13px] leading-relaxed ${
-                            notif.read ? "text-slate-500" : "text-slate-300"
-                          }`}
-                        >
-                          {notif.message}
-                        </p>
-                      </div>
-
-                      {/* Unread Glowing Dot */}
-                      {!notif.read && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-[#4C8EFF] mt-2 shrink-0 shadow-[0_0_8px_rgba(76,142,255,0.6)]" />
-                      )}
+                      <Icon className={`text-[16px] ${style.color}`} />
                     </div>
-                  );
-                })
-              )}
-            </div>
+
+                    <div className="flex-1 min-w-0 pt-0.5">
+                      <div className="flex justify-between items-start mb-1 gap-4">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <h3
+                            className={`text-[15px] font-semibold truncate ${
+                              notif.read ? "text-[#d4cfc6]" : "text-[#f5f2ec]"
+                            }`}
+                          >
+                            {notif.title}
+                          </h3>
+                          {style.label && (
+                            <span
+                              className={`hidden sm:inline-block text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full shrink-0 ${style.bg} ${style.color} border ${style.border}`}
+                            >
+                              {style.label}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[12px] text-[#888278] whitespace-nowrap shrink-0">
+                          {timeAgo(notif.createdAt)}
+                        </span>
+                      </div>
+                      <p
+                        className={`text-[13.5px] leading-relaxed ${
+                          notif.read ? "text-[#888278]" : "text-[#d4cfc6]"
+                        }`}
+                      >
+                        {notif.message}
+                      </p>
+                    </div>
+
+                    {!notif.read && (
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#e07b53] mt-2 shrink-0" />
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </DashboardContainer>

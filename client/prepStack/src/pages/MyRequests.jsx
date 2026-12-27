@@ -1,269 +1,15 @@
-// import React, { useEffect, useState } from "react";
-// import { fetchWithAuth } from "../api/api";
-// import DashboardLayout from "../layouts/DashboardLayout";
-// import DashboardContainer from "../components/dashboard/DashboardContainer";
-// import { useToast } from "../context/ToastContext";
-// import {
-//   FaCalendarAlt,
-//   FaTimes,
-//   FaClock,
-//   FaCheckCircle,
-//   FaUserTie,
-//   FaBan,
-//   FaVideo, // Added the video icon import!
-// } from "react-icons/fa";
-
-// const MyRequests = () => {
-//   const [requests, setRequests] = useState([]);
-//   const { showToast } = useToast();
-
-//   useEffect(() => {
-//     async function getMyRequests() {
-//       try {
-//         const data = await fetchWithAuth("/interview/my");
-//         setRequests(data.requests);
-//       } catch (err) {
-//         showToast(err.message, "error");
-//       }
-//     }
-//     getMyRequests();
-//   }, [showToast]);
-
-//   async function handleCancel(interviewId) {
-//     try {
-//       await fetchWithAuth(`/interview/${interviewId}/cancel`, {
-//         method: "PUT",
-//       });
-
-//       setRequests((prevRequests) =>
-//         prevRequests.map((request) =>
-//           request._id === interviewId
-//             ? { ...request, status: "cancelled" }
-//             : request,
-//         ),
-//       );
-//       showToast("Interview cancelled successfully", "success");
-//     } catch (err) {
-//       showToast(err.message, "error");
-//     }
-//   }
-
-//   const getStatusBadge = (status) => {
-//     switch (status) {
-//       case "pending":
-//         return (
-//           <span className="flex items-center gap-1.5 text-yellow-400 bg-yellow-500/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-//             <FaClock /> Pending
-//           </span>
-//         );
-//       case "accepted":
-//       case "scheduled":
-//         return (
-//           <span className="flex items-center gap-1.5 text-[#4C8EFF] bg-[#2F7DFF]/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-//             <FaCalendarAlt /> {status}
-//           </span>
-//         );
-//       case "completed":
-//         return (
-//           <span className="flex items-center gap-1.5 text-green-400 bg-green-500/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-//             <FaCheckCircle /> Completed
-//           </span>
-//         );
-//       case "cancelled":
-//       case "rejected":
-//         return (
-//           <span className="flex items-center gap-1.5 text-red-400 bg-red-500/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-//             <FaBan /> {status}
-//           </span>
-//         );
-//       default:
-//         return (
-//           <span className="text-slate-400 text-xs uppercase">{status}</span>
-//         );
-//     }
-//   };
-
-//   return (
-//     <DashboardLayout>
-//       <DashboardContainer>
-//         <div className="flex flex-col w-full mt-2">
-//           {/* Header */}
-//           <div className="flex flex-col gap-3 w-full mb-8">
-//             <h1 className="text-[36px] font-bold text-white tracking-tight">
-//               My Requests
-//             </h1>
-//             <p className="text-slate-400 text-[15px]">
-//               Manage your sent interview requests and their current statuses.
-//             </p>
-//           </div>
-
-//           {requests.length === 0 ? (
-//             <div className="glass-panel p-16 rounded-3xl text-center text-slate-400 border border-white/5 flex flex-col items-center">
-//               <div className="w-20 h-20 bg-[#131d30] rounded-full flex items-center justify-center mb-6 border border-white/10 shadow-inner">
-//                 <FaCalendarAlt className="text-3xl text-slate-500" />
-//               </div>
-//               <h3 className="text-xl text-white font-semibold mb-2">
-//                 No Requests Found
-//               </h3>
-//               <p className="text-[15px]">
-//                 You haven't sent any interview requests yet.
-//               </p>
-//             </div>
-//           ) : (
-//             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-//               {requests.map((request) => (
-//                 <div
-//                   key={request._id}
-//                   className="glass-card p-6 rounded-3xl border border-white/5 hover:border-white/10 transition-all flex flex-col bg-[#131d30]/60 relative overflow-hidden shadow-xl group"
-//                 >
-//                   {/* Status Badge */}
-//                   <div className="absolute top-5 right-5">
-//                     {getStatusBadge(request.status)}
-//                   </div>
-
-//                   {/* Interviewer Info */}
-//                   <div className="flex items-center gap-4 mb-6 mt-2">
-//                     <img
-//                       src={
-//                         request.interviewerId?.profilePicture ||
-//                         `https://ui-avatars.com/api/?name=${request.interviewerId?.name || "I"}&background=202B46&color=fff&rounded=true&size=128`
-//                       }
-//                       alt=""
-//                       className="w-14 h-14 rounded-full object-cover border border-white/10 bg-[#08111f] shrink-0 shadow-md"
-//                       onError={(e) => {
-//                         e.target.onerror = null;
-//                         e.target.src = `https://ui-avatars.com/api/?name=${request.interviewerId?.name || "I"}&background=202B46&color=fff&rounded=true&size=128`;
-//                       }}
-//                     />
-//                     <div>
-//                       <p className="text-[11px] text-[#4C8EFF] font-bold uppercase tracking-wider mb-1">
-//                         Interviewer
-//                       </p>
-//                       <h3 className="text-lg font-bold text-white leading-none">
-//                         {request.interviewerId?.name || "Unknown User"}
-//                       </h3>
-//                     </div>
-//                   </div>
-
-//                   {/* Details Box */}
-//                   <div className="flex flex-col gap-3 mb-6 bg-[#0b1425]/50 p-5 rounded-2xl border border-white/5">
-//                     <div className="flex justify-between items-center text-[14px]">
-//                       <span className="text-slate-400">Category</span>
-//                       <span className="text-white font-medium">
-//                         {request.category}
-//                       </span>
-//                     </div>
-//                     <div className="flex justify-between items-center text-[14px]">
-//                       <span className="text-slate-400">Level</span>
-//                       <span className="text-white font-medium">
-//                         {request.level || "N/A"}
-//                       </span>
-//                     </div>
-//                     <div className="flex justify-between items-center text-[14px]">
-//                       <span className="text-slate-400">Date</span>
-//                       <span className="text-white font-medium">
-//                         {request.scheduledAt
-//                           ? new Date(request.scheduledAt).toLocaleString([], {
-//                               dateStyle: "short",
-//                               timeStyle: "short",
-//                             })
-//                           : "Pending Schedule"}
-//                       </span>
-//                     </div>
-//                   </div>
-
-//                   {/* Action Buttons */}
-//                   <div className="mt-auto flex flex-col gap-3">
-//                     {/* 1. SCHEDULED STATE: Show Join Room & Cancel buttons */}
-//                     {request.status === "scheduled" &&
-//                       (() => {
-//                         const scheduledTime = new Date(
-//                           request.scheduledAt,
-//                         ).getTime();
-//                         const isPastWindow =
-//                           Date.now() > scheduledTime + 30 * 60 * 1000;
-
-//                         return isPastWindow ? (
-//                           <button
-//                             disabled
-//                             className="w-full py-3.5 rounded-xl bg-rose-500/5 border border-rose-500/10 text-rose-400/50 font-medium cursor-not-allowed text-[15px]"
-//                           >
-//                             Interview Window Expired
-//                           </button>
-//                         ) : (
-//                           <>
-//                             <button
-//                               onClick={() =>
-//                                 window.open(
-//                                   `/interview-room/${request._id}`,
-//                                   "_blank",
-//                                 )
-//                               }
-//                               className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#2F7DFF] to-[#1A62DA] hover:from-[#4C8EFF] hover:to-[#2F7DFF] text-white font-semibold transition-all shadow-[0_0_15px_rgba(47,125,255,0.3)] flex items-center justify-center gap-2 text-[15px]"
-//                             >
-//                               <FaVideo className="text-lg" /> Join Interview
-//                               Room
-//                             </button>
-//                             <button
-//                               onClick={() => handleCancel(request._id)}
-//                               className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/5 hover:border-red-500/20 text-slate-400 hover:text-red-400 font-medium transition-all text-sm"
-//                             >
-//                               Cancel Scheduled Interview
-//                             </button>
-//                           </>
-//                         );
-//                       })()}
-
-//                     {/* 2. PENDING / ACCEPTED STATE: Only show Cancel Request */}
-//                     {["pending", "accepted"].includes(request.status) && (
-//                       <button
-//                         onClick={() => handleCancel(request._id)}
-//                         className="w-full py-3.5 rounded-xl bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-white/10 hover:border-red-500/30 transition-all font-medium flex items-center justify-center gap-2 group-hover:border-white/20"
-//                       >
-//                         <FaTimes /> Cancel Request
-//                       </button>
-//                     )}
-
-//                     {/* 3. TERMINAL STATES (Cancelled/Rejected/Completed): Show disabled state block */}
-//                     {["cancelled", "rejected", "completed"].includes(
-//                       request.status,
-//                     ) && (
-//                       <button
-//                         disabled
-//                         className={`w-full py-3.5 rounded-xl font-medium cursor-not-allowed border capitalize ${
-//                           request.status === "completed"
-//                             ? "bg-green-500/5 text-green-400/50 border-green-500/10"
-//                             : "bg-red-500/5 text-red-400/50 border-red-500/10"
-//                         }`}
-//                       >
-//                         Interview {request.status}
-//                       </button>
-//                     )}
-//                   </div>
-//                 </div>
-//               ))}
-//             </div>
-//           )}
-//         </div>
-//       </DashboardContainer>
-//     </DashboardLayout>
-//   );
-// };
-
-// export default MyRequests;
-
 import React, { useEffect, useState } from "react";
 import { fetchWithAuth } from "../api/api";
-import { useNavigate } from "react-router-dom"; // 1. Imported useNavigate
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardContainer from "../components/dashboard/DashboardContainer";
+import Avatar from "../components/ui/Avatar";
 import { useToast } from "../context/ToastContext";
 import {
   FaCalendarAlt,
   FaTimes,
   FaClock,
   FaCheckCircle,
-  FaUserTie,
   FaBan,
   FaVideo,
 } from "react-icons/fa";
@@ -271,13 +17,13 @@ import {
 const MyRequests = () => {
   const [requests, setRequests] = useState([]);
   const { showToast } = useToast();
-  const navigate = useNavigate(); // 2. Initialized navigate
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function getMyRequests() {
       try {
         const data = await fetchWithAuth("/interview/my");
-        setRequests(data.requests);
+        setRequests(data.requests || []);
       } catch (err) {
         showToast(err.message, "error");
       }
@@ -287,16 +33,9 @@ const MyRequests = () => {
 
   async function handleCancel(interviewId) {
     try {
-      await fetchWithAuth(`/interview/${interviewId}/cancel`, {
-        method: "PUT",
-      });
-
-      setRequests((prevRequests) =>
-        prevRequests.map((request) =>
-          request._id === interviewId
-            ? { ...request, status: "cancelled" }
-            : request,
-        ),
+      await fetchWithAuth(`/interview/${interviewId}/cancel`, { method: "PUT" });
+      setRequests((prev) =>
+        prev.map((r) => (r._id === interviewId ? { ...r, status: "cancelled" } : r)),
       );
       showToast("Interview cancelled successfully", "success");
     } catch (err) {
@@ -308,34 +47,32 @@ const MyRequests = () => {
     switch (status) {
       case "pending":
         return (
-          <span className="flex items-center gap-1.5 text-yellow-400 bg-yellow-500/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-            <FaClock /> Pending
+          <span className="flex items-center gap-1.5 text-[#f0b452] bg-[#df9a32]/12 border border-[#df9a32]/25 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
+            <FaClock className="text-[10px]" /> Pending
           </span>
         );
       case "accepted":
       case "scheduled":
         return (
-          <span className="flex items-center gap-1.5 text-[#4C8EFF] bg-[#2F7DFF]/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-            <FaCalendarAlt /> {status}
+          <span className="flex items-center gap-1.5 text-[#e07b53] bg-[#c85a32]/14 border border-[#e07b53]/30 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
+            <FaCalendarAlt className="text-[10px]" /> {status}
           </span>
         );
       case "completed":
         return (
-          <span className="flex items-center gap-1.5 text-green-400 bg-green-500/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-            <FaCheckCircle /> Completed
+          <span className="flex items-center gap-1.5 text-[#52c894] bg-[#34a876]/12 border border-[#34a876]/25 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
+            <FaCheckCircle className="text-[10px]" /> Completed
           </span>
         );
       case "cancelled":
       case "rejected":
         return (
-          <span className="flex items-center gap-1.5 text-red-400 bg-red-500/10 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
-            <FaBan /> {status}
+          <span className="flex items-center gap-1.5 text-[#ee7a83] bg-[#d95862]/12 border border-[#d95862]/25 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
+            <FaBan className="text-[10px]" /> {status}
           </span>
         );
       default:
-        return (
-          <span className="text-slate-400 text-xs uppercase">{status}</span>
-        );
+        return <span className="text-[#a8a298] text-xs uppercase">{status}</span>;
     }
   };
 
@@ -343,123 +80,107 @@ const MyRequests = () => {
     <DashboardLayout>
       <DashboardContainer>
         <div className="flex flex-col w-full mt-2">
-          {/* Header */}
-          <div className="flex flex-col gap-3 w-full mb-8">
-            <h1 className="text-[36px] font-bold text-white tracking-tight">
-              My Requests
-            </h1>
-            <p className="text-slate-400 text-[15px]">
-              Manage your sent interview requests and their current statuses.
+          <div className="flex flex-col gap-1.5 w-full mb-8 fade-in">
+            <h1 className="page-title">My Requests</h1>
+            <p className="page-subtitle">
+              Track your sent interview requests and join upcoming sessions.
             </p>
           </div>
 
           {requests.length === 0 ? (
-            <div className="glass-panel p-16 rounded-3xl text-center text-slate-400 border border-white/5 flex flex-col items-center">
-              <div className="w-20 h-20 bg-[#131d30] rounded-full flex items-center justify-center mb-6 border border-white/10 shadow-inner">
-                <FaCalendarAlt className="text-3xl text-slate-500" />
-              </div>
-              <h3 className="text-xl text-white font-semibold mb-2">
-                No Requests Found
+            <div className="glass-card p-14 rounded-3xl text-center flex flex-col items-center fade-in">
+              <img
+                src="/images/empty-interviews.svg"
+                alt="No sent requests"
+                className="w-44 h-36 object-contain mb-3 opacity-85"
+                loading="lazy"
+              />
+              <h3 className="text-xl text-[#f5f2ec] font-semibold mb-1.5">
+                No Requests Yet
               </h3>
-              <p className="text-[15px]">
-                You haven't sent any interview requests yet.
+              <p className="text-[14px] text-[#a8a298] mb-5">
+                Browse mentors to schedule your first peer mock interview.
               </p>
+              <button
+                type="button"
+                onClick={() => navigate("/interviewers-list")}
+                className="btn-primary-brand px-6 py-2.5 rounded-xl font-semibold text-sm cursor-pointer"
+              >
+                Browse Interviewers
+              </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
               {requests.map((request) => (
                 <div
                   key={request._id}
-                  className="glass-card p-6 rounded-3xl border border-white/5 hover:border-white/10 transition-all flex flex-col bg-[#131d30]/60 relative overflow-hidden shadow-xl group"
+                  className="glass-card p-6 rounded-2xl hover:border-[#e07b53]/30 transition-all flex flex-col relative overflow-hidden hover-lift fade-in"
                 >
-                  {/* Status Badge */}
-                  <div className="absolute top-5 right-5">
-                    {getStatusBadge(request.status)}
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <Avatar
+                        src={request.interviewerId?.profilePicture}
+                        name={request.interviewerId?.name || "Interviewer"}
+                        className="w-12 h-12 rounded-full border border-[#f5f0e8]/10"
+                        textClassName="text-sm font-bold"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[10.5px] text-[#e07b53] font-bold uppercase tracking-wider mb-0.5">
+                          Interviewer
+                        </p>
+                        <h3 className="text-[16.5px] font-bold text-[#f5f2ec] leading-tight truncate">
+                          {request.interviewerId?.name || "Unknown User"}
+                        </h3>
+                      </div>
+                    </div>
+                    <div className="shrink-0">{getStatusBadge(request.status)}</div>
                   </div>
 
-                  {/* Interviewer Info */}
-                  <div className="flex items-center gap-4 mb-6 mt-2">
-                    <img
-                      src={
-                        request.interviewerId?.profilePicture ||
-                        `https://ui-avatars.com/api/?name=${request.interviewerId?.name || "I"}&background=202B46&color=fff&rounded=true&size=128`
-                      }
-                      alt=""
-                      className="w-14 h-14 rounded-full object-cover border border-white/10 bg-[#08111f] shrink-0 shadow-md"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = `https://ui-avatars.com/api/?name=${request.interviewerId?.name || "I"}&background=202B46&color=fff&rounded=true&size=128`;
-                      }}
-                    />
-                    <div>
-                      <p className="text-[11px] text-[#4C8EFF] font-bold uppercase tracking-wider mb-1">
-                        Interviewer
-                      </p>
-                      <h3 className="text-lg font-bold text-white leading-none">
-                        {request.interviewerId?.name || "Unknown User"}
-                      </h3>
+                  <div className="flex flex-col gap-2.5 mb-5 bg-[#141413]/70 p-4 rounded-xl border border-[#f5f0e8]/[0.06]">
+                    <div className="flex justify-between items-center text-[13.5px]">
+                      <span className="text-[#888278]">Category</span>
+                      <span className="text-[#f5f2ec] font-medium">{request.category}</span>
                     </div>
-                  </div>
-
-                  {/* Details Box */}
-                  <div className="flex flex-col gap-3 mb-6 bg-[#0b1425]/50 p-5 rounded-2xl border border-white/5">
-                    <div className="flex justify-between items-center text-[14px]">
-                      <span className="text-slate-400">Category</span>
-                      <span className="text-white font-medium">
-                        {request.category}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-[14px]">
-                      <span className="text-slate-400">Level</span>
-                      <span className="text-white font-medium">
-                        {request.level || "N/A"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-[14px]">
-                      <span className="text-slate-400">Date</span>
-                      <span className="text-white font-medium">
+                    <div className="flex justify-between items-center text-[13.5px]">
+                      <span className="text-[#888278]">Date</span>
+                      <span className="text-[#f5f2ec] font-medium">
                         {request.scheduledAt
                           ? new Date(request.scheduledAt).toLocaleString([], {
                               dateStyle: "short",
                               timeStyle: "short",
                             })
-                          : "Pending Schedule"}
+                          : "Pending schedule"}
                       </span>
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="mt-auto flex flex-col gap-3">
-                    {/* 1. SCHEDULED STATE: Show Join Room & Cancel buttons */}
+                  <div className="mt-auto flex flex-col gap-2.5">
                     {request.status === "scheduled" &&
                       (() => {
-                        const scheduledTime = new Date(
-                          request.scheduledAt,
-                        ).getTime();
-                        const isPastWindow =
-                          Date.now() > scheduledTime + 30 * 60 * 1000;
+                        const scheduledTime = new Date(request.scheduledAt).getTime();
+                        const isPastWindow = Date.now() > scheduledTime + 30 * 60 * 1000;
 
                         return isPastWindow ? (
                           <button
+                            type="button"
                             disabled
-                            className="w-full py-3.5 rounded-xl bg-rose-500/5 border border-rose-500/10 text-rose-400/50 font-medium cursor-not-allowed text-[15px]"
+                            className="w-full py-3 rounded-xl bg-[#d95862]/8 border border-[#d95862]/20 text-[#ee7a83]/70 font-medium cursor-not-allowed text-sm"
                           >
                             Interview Window Expired
                           </button>
                         ) : (
                           <>
                             <button
-                              onClick={() =>
-                                navigate(`/interview-room/${request._id}`)
-                              } // 3. Replaced window.open with navigate()
-                              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#2F7DFF] to-[#1A62DA] hover:from-[#4C8EFF] hover:to-[#2F7DFF] text-white font-semibold transition-all shadow-[0_0_15px_rgba(47,125,255,0.3)] flex items-center justify-center gap-2 text-[15px]"
+                              type="button"
+                              onClick={() => navigate(`/interview-room/${request._id}`)}
+                              className="w-full py-3 rounded-xl btn-primary-brand font-semibold flex items-center justify-center gap-2 text-sm cursor-pointer"
                             >
-                              <FaVideo className="text-lg" /> Join Interview
-                              Room
+                              <FaVideo /> Join Interview Room
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleCancel(request._id)}
-                              className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/5 hover:border-red-500/20 text-slate-400 hover:text-red-400 font-medium transition-all text-sm"
+                              className="w-full py-2.5 rounded-xl bg-[#252320] hover:bg-[#d95862]/15 border border-[#f5f0e8]/[0.07] hover:border-[#d95862]/30 text-[#a8a298] hover:text-[#ee7a83] font-medium transition-all text-xs cursor-pointer"
                             >
                               Cancel Scheduled Interview
                             </button>
@@ -467,26 +188,24 @@ const MyRequests = () => {
                         );
                       })()}
 
-                    {/* 2. PENDING / ACCEPTED STATE: Only show Cancel Request */}
                     {["pending", "accepted"].includes(request.status) && (
                       <button
+                        type="button"
                         onClick={() => handleCancel(request._id)}
-                        className="w-full py-3.5 rounded-xl bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-white/10 hover:border-red-500/30 transition-all font-medium flex items-center justify-center gap-2 group-hover:border-white/20"
+                        className="w-full py-2.5 rounded-xl bg-[#252320] hover:bg-[#d95862]/15 text-[#d4cfc6] hover:text-[#ee7a83] border border-[#f5f0e8]/[0.1] hover:border-[#d95862]/30 transition-all font-medium flex items-center justify-center gap-2 text-sm cursor-pointer"
                       >
-                        <FaTimes /> Cancel Request
+                        <FaTimes className="text-xs" /> Cancel Request
                       </button>
                     )}
 
-                    {/* 3. TERMINAL STATES (Cancelled/Rejected/Completed): Show disabled state block */}
-                    {["cancelled", "rejected", "completed"].includes(
-                      request.status,
-                    ) && (
+                    {["cancelled", "rejected", "completed"].includes(request.status) && (
                       <button
+                        type="button"
                         disabled
-                        className={`w-full py-3.5 rounded-xl font-medium cursor-not-allowed border capitalize ${
+                        className={`w-full py-2.5 rounded-xl font-medium cursor-not-allowed border capitalize text-sm ${
                           request.status === "completed"
-                            ? "bg-green-500/5 text-green-400/50 border-green-500/10"
-                            : "bg-red-500/5 text-red-400/50 border-red-500/10"
+                            ? "bg-[#34a876]/8 text-[#52c894]/70 border-[#34a876]/20"
+                            : "bg-[#d95862]/8 text-[#ee7a83]/70 border-[#d95862]/20"
                         }`}
                       >
                         Interview {request.status}

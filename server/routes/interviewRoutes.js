@@ -78,7 +78,7 @@ router.get("/interview/received", authMiddleware, async (req, res) => {
       interviewerId: userId,
       // status: "pending",
     })
-      .populate("intervieweeId", "name email")
+      .populate("intervieweeId", "name email profilePicture")
       .select("-__v");
     res.status(200).json({
       message: "Received interview requests fetched Successfully",
@@ -325,8 +325,8 @@ router.get("/interview/history", authMiddleware, async (req, res) => {
       status: "completed",
       $or: [{ interviewerId: userId }, { intervieweeId: userId }],
     })
-      .populate("interviewerId", "name email")
-      .populate("intervieweeId", "name email");
+      .populate("interviewerId", "name email profilePicture")
+      .populate("intervieweeId", "name email profilePicture");
 
     res
       .status(200)
@@ -345,7 +345,7 @@ router.get("/interview/my", authMiddleware, async (req, res) => {
     const { userId } = req.user;
     const requests = await Interview.find({ intervieweeId: userId }).populate(
       "interviewerId",
-      "name email category skills",
+      "name email category skills profilePicture",
     );
     res
       .status(200)

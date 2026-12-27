@@ -3,12 +3,13 @@ import { fetchWithAuth } from "../api/api";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardContainer from "../components/dashboard/DashboardContainer";
+import Avatar from "../components/ui/Avatar";
+import { useToast } from "../context/ToastContext";
 import { CATEGORIES, LEVELS } from "../constants/appConstants";
 import {
   FaSearch,
   FaStar,
   FaChevronDown,
-  FaUserTie,
   FaCheckCircle,
   FaInbox,
   FaPaperPlane,
@@ -21,13 +22,13 @@ const InterviewersList = () => {
   const [selectedLevel, setSelectedLevel] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   async function handleInterviewRequest(interviewerId) {
     if (!selectedCategory || !selectedLevel) {
-      alert(
-        "Please select category and level from the filters above before requesting!",
-      );
+      showToast("Please select a category and level before requesting.", "warning");
       return;
     }
     try {
@@ -40,8 +41,9 @@ const InterviewersList = () => {
         }),
       });
       setRequestSent((prev) => [...prev, interviewerId]);
+      showToast("Interview request sent!", "success");
     } catch (err) {
-      console.log(err.message);
+      showToast(err.message || "Could not send request", "error");
     }
   }
 
@@ -56,23 +58,26 @@ const InterviewersList = () => {
   }
 
   async function getInterviewers() {
-    if (!selectedCategory || !selectedLevel) {
-      alert("Please select both a category and a level to find interviewers.");
+    if (!selectedCategory) {
+      showToast("Please select a category to find interviewers.", "warning");
       return;
     }
 
+    setIsLoading(true);
     try {
       const data = await fetchWithAuth(
-        `/interviewers?category=${selectedCategory}`,
+        `/interviewers?category=${encodeURIComponent(selectedCategory)}`,
       );
       const filtered = data.filter((interviewer) => {
         if (!selectedLevel) return true;
         return getInterviewerLevel(interviewer) === selectedLevel;
       });
       setInterviewers(filtered);
-      setHasSearched(true); // <-- Tell the UI we performed a search
+      setHasSearched(true);
     } catch (err) {
-      console.log(err.message);
+      showToast(err.message || "Failed to load interviewers", "error");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -80,7 +85,7 @@ const InterviewersList = () => {
     async function getMyRequests() {
       try {
         const data = await fetchWithAuth("/interview/my");
-        const myRequests = data.requests;
+        const myRequests = data.requests || [];
         const ids = myRequests
           .filter(
             (request) =>
@@ -88,17 +93,14 @@ const InterviewersList = () => {
               ["pending", "accepted", "scheduled"].includes(request.status),
           )
           .map((request) => request.interviewerId._id);
-
         setRequestSent(ids);
       } catch (err) {
         console.log(err.message);
       }
     }
     getMyRequests();
-
   }, []);
 
-  // Client-side search filtering
   const displayInterviewers = interviewers.filter((i) =>
     i.name?.toLowerCase().includes(searchTerm.toLowerCase()),
   );
@@ -106,107 +108,134 @@ const InterviewersList = () => {
   return (
     <DashboardLayout>
       <DashboardContainer>
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 w-full mt-2">
-          <h1 className="text-[36px] font-semibold text-white tracking-tight">
-            Interviewers List
-          </h1>
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full mt-2 fade-in">
+          <div>
+            <h1 className="page-title">Interviewers</h1>
+            <p className="page-subtitle">
+              Discover experienced professionals ready to practice with you.
+            </p>
+          </div>
 
-          {/* Quick Links */}
-          <div className="flex gap-4">
+          <div className="flex gap-3 flex-wrap">
             <button
+              type="button"
               onClick={() => navigate("/my-requests")}
-              className="flex items-center gap-2 text-sm text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2.5 rounded-xl transition-all"
+              className="flex items-center gap-2 text-sm text-[#d4cfc6] bg-[#1d1c19] hover:bg-[#252320] border border-[#f5f0e8]/[0.1] px-4 py-2.5 rounded-xl transition-colors cursor-pointer press-feedback"
             >
-              <FaPaperPlane className="text-[#4C8EFF]" /> My Requests
+              <FaPaperPlane className="text-[#e07b53]" /> My Requests
             </button>
             <button
+              type="button"
               onClick={() => navigate("/received-requests")}
-              className="flex items-center gap-2 text-sm text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2.5 rounded-xl transition-all"
+              className="flex items-center gap-2 text-sm text-[#d4cfc6] bg-[#1d1c19] hover:bg-[#252320] border border-[#f5f0e8]/[0.1] px-4 py-2.5 rounded-xl transition-colors cursor-pointer press-feedback"
             >
-              <FaInbox className="text-[#27c281]" /> Received Requests
+              <FaInbox className="text-[#52c894]" /> Received Requests
             </button>
           </div>
         </div>
 
-        {/* Filters & Search Control Bar */}
-        <div className="flex flex-wrap items-center gap-4 w-full bg-[#131d30]/60 p-4 rounded-2xl border border-white/5 shadow-lg">
-          {/* Category Dropdown */}
-          <div className="relative group flex-1 min-w-[200px]">
+        {/* Filters */}
+        <div className="flex flex-wrap items-center gap-3.5 w-full glass-card p-4 rounded-2xl fade-in stagger-1">
+          <div className="relative group flex-1 min-w-[180px]">
             <select
-              className="appearance-none w-full bg-[#0b1425] border border-white/10 text-slate-300 rounded-xl h-12 px-5 pr-12 text-[15px] outline-none cursor-pointer hover:border-white/20 transition-all focus:border-[#4F8CFF] focus:ring-1 focus:ring-[#4F8CFF]/50"
+              aria-label="Filter by category"
+              className="appearance-none w-full bg-[#141413] border border-[#f5f0e8]/[0.1] text-[#f5f2ec] rounded-xl h-11 px-4 pr-10 text-[14px] outline-none cursor-pointer hover:border-[#f5f0e8]/20 transition-colors focus:border-[#e07b53]/70"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
-              <option value="">Select Category</option>
+              <option value="" className="bg-[#1d1c19]">Select Category</option>
               {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
+                <option key={category} value={category} className="bg-[#1d1c19]">
                   {category}
                 </option>
               ))}
             </select>
-            <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none group-hover:text-white transition-colors" />
+            <FaChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888278] text-xs pointer-events-none" />
           </div>
 
-          {/* Level Dropdown */}
-          <div className="relative group flex-1 min-w-[200px]">
+          <div className="relative group flex-1 min-w-[180px]">
             <select
-              className="appearance-none w-full bg-[#0b1425] border border-white/10 text-slate-300 rounded-xl h-12 px-5 pr-12 text-[15px] outline-none cursor-pointer hover:border-white/20 transition-all focus:border-[#4F8CFF] focus:ring-1 focus:ring-[#4F8CFF]/50"
+              aria-label="Filter by level"
+              className="appearance-none w-full bg-[#141413] border border-[#f5f0e8]/[0.1] text-[#f5f2ec] rounded-xl h-11 px-4 pr-10 text-[14px] outline-none cursor-pointer hover:border-[#f5f0e8]/20 transition-colors focus:border-[#e07b53]/70"
               value={selectedLevel}
               onChange={(e) => setSelectedLevel(e.target.value)}
             >
-              <option value="">Select Level</option>
+              <option value="" className="bg-[#1d1c19]">All Levels</option>
               {LEVELS.map((level) => (
-                <option key={level} value={level}>
+                <option key={level} value={level} className="bg-[#1d1c19]">
                   {level}
                 </option>
               ))}
             </select>
-            <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none group-hover:text-white transition-colors" />
+            <FaChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888278] text-xs pointer-events-none" />
           </div>
 
-          {/* Find Button (Triggers API fetch) */}
           <button
+            type="button"
             onClick={getInterviewers}
-            className="h-12 w-50 px-8 rounded-xl bg-gradient-to-r from-[#2F7DFF] to-[#1A62DA] hover:from-[#4C8EFF] hover:to-[#2F7DFF] text-white font-semibold transition-all shadow-[0_0_15px_rgba(47,125,255,0.2)]"
+            disabled={isLoading}
+            className="h-11 px-7 rounded-xl btn-primary-brand font-semibold text-[14px] cursor-pointer disabled:opacity-60"
           >
-            Find Interviewers
+            {isLoading ? "Searching..." : "Find Interviewers"}
           </button>
 
-          {/* Name Search (Client side filter) */}
-          <div className="bg-[#0b1425] border border-white/10 flex items-center h-12 pl-5 pr-4 rounded-xl w-full lg:w-[300px] hover:border-white/20 transition-all focus-within:border-[#4F8CFF] focus-within:ring-1 focus-within:ring-[#4F8CFF]/50 ml-auto">
-            <FaSearch className="text-slate-400 mr-3 text-[15px]" />
+          <div className="bg-[#141413] border border-[#f5f0e8]/[0.1] flex items-center h-11 px-4 rounded-xl w-full lg:w-[260px] hover:border-[#f5f0e8]/20 transition-colors focus-within:border-[#e07b53]/70 ml-auto">
+            <FaSearch className="text-[#888278] mr-2.5 text-[13px] shrink-0" />
             <input
               type="text"
               placeholder="Search by name..."
-              className="bg-transparent border-none outline-none text-center text-[15px] text-white w-full placeholder-slate-500"
+              className="bg-transparent border-none outline-none text-[14px] text-[#f5f2ec] w-full placeholder-[#6d675f]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
         </div>
 
-        {/* Interviewers List Cards */}
-        <div className="flex flex-col gap-5 w-full mt-2">
-          {!hasSearched ? (
-            <div className="glass-panel rounded-3xl p-16 flex flex-col items-center justify-center text-center border border-white/5 bg-[#131d30]/40 shadow-2xl mt-4">
-              <div className="w-24 h-24 bg-gradient-to-br from-[#2F7DFF]/20 to-[#1A62DA]/10 rounded-full flex items-center justify-center mb-6 border border-[#2F7DFF]/20 shadow-[0_0_30px_rgba(47,125,255,0.15)]">
-                <FaSearch className="text-4xl text-[#4C8EFF]" />
+        {/* Results */}
+        <div className="flex flex-col gap-4 w-full mt-1">
+          {isLoading ? (
+            [0, 1, 2].map((i) => (
+              <div key={i} className="glass-card rounded-2xl p-6 flex items-center gap-6">
+                <div className="w-20 h-20 rounded-2xl ps-skeleton shrink-0" />
+                <div className="flex-1 space-y-3">
+                  <div className="h-5 w-48 ps-skeleton" />
+                  <div className="h-4 w-72 ps-skeleton" />
+                  <div className="h-3.5 w-60 ps-skeleton" />
+                </div>
               </div>
-              <h3 className="text-2xl text-white font-bold mb-3 tracking-tight">
-                Find Your Perfect Interviewer
+            ))
+          ) : !hasSearched ? (
+            <div className="glass-card rounded-3xl p-14 flex flex-col items-center justify-center text-center fade-in">
+              <img
+                src="/images/empty-interviews.svg"
+                alt="Illustration of interview preparation notebook"
+                className="w-52 h-40 object-contain mb-4 opacity-90"
+                loading="lazy"
+              />
+              <h3
+                className="text-2xl text-[#f5f2ec] font-bold mb-2 tracking-tight"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Find Your Ideal Interviewer
               </h3>
-              <p className="text-[15px] text-slate-400 max-w-md mx-auto leading-relaxed">
-                Select a category and difficulty level from the filters above to
-                discover experienced professionals ready to help you practice
-                and level up your skills.
+              <p className="text-[14.5px] text-[#a8a298] max-w-md leading-relaxed">
+                Choose a category and optional level above to discover mentors ready to run live mock sessions and share honest feedback.
               </p>
             </div>
           ) : displayInterviewers.length === 0 ? (
-            <div className="glass-panel rounded-2xl p-16 flex flex-col items-center justify-center text-slate-400 border border-white/5">
-              <FaUserTie className="text-5xl text-slate-600 mb-4" />
-              <p className="text-lg">
-                No interviewers found matching your criteria.
+            <div className="glass-card rounded-2xl p-14 flex flex-col items-center justify-center text-center fade-in">
+              <img
+                src="/images/empty-interviews.svg"
+                alt="No interviewers found"
+                className="w-40 h-32 object-contain mb-3 opacity-75"
+                loading="lazy"
+              />
+              <p className="text-[#f5f2ec] font-semibold text-lg mb-1">
+                No interviewers matched
+              </p>
+              <p className="text-[#a8a298] text-sm">
+                Try choosing "All Levels" or a different category.
               </p>
             </div>
           ) : (
@@ -217,97 +246,93 @@ const InterviewersList = () => {
               return (
                 <div
                   key={interviewer._id}
-                  className="glass-panel bg-[#131d30]/60 rounded-2xl p-6 border border-white/5 hover:border-white/10 hover:bg-[#131d30]/80 transition-all flex flex-col md:flex-row md:items-center gap-6 group"
+                  className="glass-card rounded-2xl p-6 hover:border-[#e07b53]/30 transition-all flex flex-col md:flex-row md:items-center gap-6 hover-lift fade-in"
                 >
-                  {/* Left: Avatar */}
-                  <img
-                    src={
-                      interviewer.profilePicture ||
-                      `https://ui-avatars.com/api/?name=${interviewer.name || "I"}&background=2F7DFF&color=fff&rounded=true&size=128`
-                    }
-                    alt={interviewer.name}
-                    className="w-24 h-24 rounded-2xl object-cover border border-white/10 bg-[#08111f] shrink-0"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = `https://ui-avatars.com/api/?name=${interviewer.name || "I"}&background=2F7DFF&color=fff&rounded=true&size=128`;
-                    }}
+                  <Avatar
+                    src={interviewer.profilePicture}
+                    name={interviewer.name}
+                    className="w-20 h-20 rounded-2xl border border-[#f5f0e8]/10"
+                    textClassName="text-xl font-bold"
                   />
 
-                  {/* Middle: Info */}
-                  <div className="flex-1 flex flex-col justify-center">
-                    <div className="flex items-center gap-4 mb-2">
-                      <h3 className="text-2xl font-bold text-white tracking-tight">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-1.5 flex-wrap">
+                      <h3 className="text-xl font-bold text-[#f5f2ec] tracking-tight">
                         {interviewer.name}
                       </h3>
-                      <div className="flex items-center gap-1.5 bg-[#202B46] px-2.5 py-1 rounded-md">
-                        <FaStar className="text-yellow-400 text-sm drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]" />
-                        <span className="text-white font-semibold text-sm">
-                          {interviewer.rating > 0
-                            ? interviewer.rating.toFixed(1)
-                            : "New"}
+                      <div className="flex items-center gap-1.5 bg-[#252320] border border-[#f5f0e8]/[0.07] px-2.5 py-0.5 rounded-md">
+                        <FaStar className="text-[#f0b452] text-xs" />
+                        <span className="text-[#f5f2ec] font-semibold text-xs">
+                          {interviewer.rating > 0 ? interviewer.rating.toFixed(1) : "New"}
                         </span>
                       </div>
+                      <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f5f0e8]/[0.06] text-[#d4cfc6]">
+                        {level}
+                      </span>
                     </div>
 
-                    <p className="text-[#4C8EFF] font-medium text-[15px] mb-3">
+                    <p className="text-[#e07b53] font-medium text-[14px] mb-2.5 truncate">
                       {interviewer?.skills?.length > 0
-                        ? interviewer.skills.join(" • ")
+                        ? interviewer.skills.join(" · ")
                         : interviewer.category || "General Interviewer"}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-6 text-slate-400 text-sm">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[#a8a298] text-[13px]">
                       <span>
-                        Interviews Taken:{" "}
-                        <strong className="text-slate-200">
+                        Sessions:{" "}
+                        <strong className="text-[#f5f2ec]">
                           {interviewer.interviewsTaken || 0}
                         </strong>
                       </span>
-                      <span className="flex items-center gap-2">
-                        Status:
+                      {interviewer.currentCompany && (
+                        <span>
+                          Company:{" "}
+                          <strong className="text-[#f5f2ec]">
+                            {interviewer.currentCompany}
+                          </strong>
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1.5">
                         {interviewer.isAvailable ? (
-                          <span className="flex items-center gap-1.5 text-green-400 font-medium bg-green-500/10 px-2 py-0.5 rounded">
-                            <FaCheckCircle className="text-xs" /> Available
+                          <span className="inline-flex items-center gap-1.5 text-[#52c894] font-medium bg-[#34a876]/12 border border-[#34a876]/25 px-2.5 py-0.5 rounded-full text-xs">
+                            <FaCheckCircle className="text-[10px]" /> Available
                           </span>
                         ) : (
-                          <span className="text-red-400 font-medium bg-red-500/10 px-2 py-0.5 rounded">
+                          <span className="text-[#ee7a83] font-medium bg-[#d95862]/12 border border-[#d95862]/25 px-2.5 py-0.5 rounded-full text-xs">
                             Unavailable
                           </span>
                         )}
                       </span>
-                      <span>
-                        Level:{" "}
-                        <strong className="text-slate-200">{level}</strong>
-                      </span>
                     </div>
                   </div>
 
-                  {/* Right: Actions */}
-                  <div className="flex flex-row md:flex-col gap-3 shrink-0 mt-4 md:mt-0">
+                  <div className="flex flex-row md:flex-col gap-2.5 shrink-0">
                     <button
-                      onClick={() =>
-                        navigate(`/interviewers/${interviewer._id}`)
-                      }
-                      className="flex-1 md:flex-none text-sm text-white bg-white/5 border border-white/10 hover:bg-white/10 px-6 py-3 rounded-xl transition-all font-medium text-center"
+                      type="button"
+                      onClick={() => navigate(`/interviewers/${interviewer._id}`)}
+                      className="flex-1 md:flex-none text-sm text-[#f5f2ec] bg-[#252320] border border-[#f5f0e8]/10 hover:bg-[#2c2925] hover:border-[#f5f0e8]/20 px-5 py-2.5 rounded-xl transition-colors font-medium text-center cursor-pointer"
                     >
                       View Profile
                     </button>
 
                     {interviewer.isAvailable ? (
                       <button
+                        type="button"
                         onClick={() => handleInterviewRequest(interviewer._id)}
                         disabled={hasRequested}
-                        className={`flex-1 md:flex-none text-sm font-semibold px-6 py-3 rounded-xl w-35 transition-all text-center ${
+                        className={`flex-1 md:flex-none text-sm font-semibold px-5 py-2.5 rounded-xl transition-all text-center ${
                           hasRequested
-                            ? "bg-green-500/20 text-green-400 border border-green-500/30 cursor-not-allowed"
-                            : "bg-[#2F7DFF] text-white hover:bg-[#4C8EFF] shadow-[0_0_15px_rgba(47,125,255,0.2)]"
+                            ? "bg-[#34a876]/15 text-[#52c894] border border-[#34a876]/30 cursor-not-allowed"
+                            : "btn-primary-brand cursor-pointer"
                         }`}
                       >
                         {hasRequested ? "Request Sent" : "Request Interview"}
                       </button>
                     ) : (
                       <button
+                        type="button"
                         disabled
-                        className="flex-1 md:flex-none text-sm text-slate-500 bg-white/5 border border-white/5 px-6 py-3 rounded-xl cursor-not-allowed text-center"
+                        className="flex-1 md:flex-none text-sm text-[#888278] bg-[#252320]/60 border border-[#f5f0e8]/[0.06] px-5 py-2.5 rounded-xl cursor-not-allowed text-center"
                       >
                         Unavailable
                       </button>

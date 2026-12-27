@@ -31,7 +31,9 @@ function DashboardLayout({ children }) {
         <div className="flex-1 flex flex-col overflow-hidden">
           <Topbar user={user} />
 
-          <main className="flex-1 w-full overflow-y-auto">{children}</main>
+          <main className="flex-1 w-full overflow-y-auto flex flex-col items-center">
+            {children}
+          </main>
         </div>
       </div>
     </div>

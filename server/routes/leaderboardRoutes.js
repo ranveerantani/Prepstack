@@ -12,7 +12,7 @@ router.get("/leaderboard", async (req, res) => {
       isBanned: false,
       interviewsTaken: { $gte: 3 },
     })
-      .select("-password")
+      .select("-password -resetPasswordToken -resetPasswordExpires")
       .sort({
         rating: -1,
         interviewsTaken: -1,

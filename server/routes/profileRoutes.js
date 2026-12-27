@@ -9,11 +9,13 @@ import bcrypt from "bcrypt";
 
 const router = express.Router();
 
+const SENSITIVE_FIELDS = "-password -resetPasswordToken -resetPasswordExpires";
+
 //profile route
 router.get("/profile", authMiddleware, async (req, res) => {
   try {
     const { userId } = req.user;
-    const user = await User.findById(userId).select("-password");
+    const user = await User.findById(userId).select(SENSITIVE_FIELDS);
     if (!user) {
       return res.status(404).json({ message: "User not found!" });
     }
@@ -54,7 +56,7 @@ router.put("/profile", authMiddleware, async (req, res) => {
         isAvailable,
       },
       { new: true },
-    );
+    ).select(SENSITIVE_FIELDS);
     res.json({ user });
   } catch (err) {
     res
@@ -92,7 +94,7 @@ router.post(
         {
           new: true,
         },
-      ).select("-password");
+      ).select(SENSITIVE_FIELDS);
 
       res.status(200).json({
         message: "Profile picture uploaded successfully",
@@ -140,7 +142,7 @@ router.put("/profile/edit", authMiddleware, async (req, res) => {
 
     const user = await User.findByIdAndUpdate(userId, updateData, {
       new: true,
-    }).select("-password");
+    }).select(SENSITIVE_FIELDS);
 
     res.status(200).json({
       message: "Profile updated successfully",
@@ -211,9 +213,8 @@ router.get("/interviewers", authMiddleware, async (req, res) => {
     if (category && category.trim() !== "") {
       filter.category = category;
     }
-    const interviewers = await User.find(filter).select("-password");
+    const interviewers = await User.find(filter).select(SENSITIVE_FIELDS);
     res.json(interviewers);
-    console.log(interviewers);
   } catch (err) {
     res
       .status(500)
@@ -228,12 +229,11 @@ router.get("/interviewers/:id", async (req, res) => {
     const interviewer = await User.findOne({
       _id: id,
       isBanned: false,
-    }).select("-password");
+    }).select(SENSITIVE_FIELDS);
     if (!interviewer) {
       return res.status(400).json({ message: "interviewer not found!" });
     }
     res.json(interviewer);
-    console.log(interviewer);
   } catch (err) {
     res
       .status(500)

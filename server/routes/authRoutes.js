@@ -45,8 +45,12 @@ router.post("/signup", async (req, res) => {
     }
 
     const user = await User.create(userData);
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.resetPasswordToken;
+    delete safeUser.resetPasswordExpires;
 
-    res.status(201).json({ message: "User Created Successfully", user });
+    res.status(201).json({ message: "User Created Successfully", user: safeUser });
   } catch (err) {
     console.log("SIGNUP ERROR:", err);
     res

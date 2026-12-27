@@ -5,35 +5,31 @@ import ActionItem from "./ActionItem";
 function InterviewManagementCard({ user }) {
   const navigate = useNavigate();
 
-  // Dynamic routing based on role
   const isInterviewer = user?.role === "interviewer";
   const requestsRoute = isInterviewer ? "/received-requests" : "/my-requests";
   const requestsTitle = isInterviewer ? "Received Requests" : "My Requests";
 
   return (
-    <div className="glass-card rounded-3xl p-6 h-[230px] flex flex-col">
-      <h2 className="text-2xl font-semibold mb-6">Interview Management</h2>
-      <br />
+    <div className="glass-card rounded-2xl p-6 h-full flex flex-col">
+      <h2 className="text-xl font-semibold mb-5 text-[#f5f2ec]">Interview Management</h2>
 
-      <div className="space-y-4 flex-1">
+      <div className="space-y-3 flex-1">
         <ActionItem
           icon={<FaUserTie />}
-          title="Recieved Requests"
-          subtitle="Find professionals"
+          title="Received Requests"
+          subtitle="Manage incoming sessions"
           onClick={() => navigate("/received-requests")}
         />
-
         <ActionItem
           icon={<FaClipboardList />}
           title={requestsTitle}
-          subtitle="Track requests"
+          subtitle="Track request status"
           onClick={() => navigate(requestsRoute)}
         />
-<br />
         <ActionItem
           icon={<FaTrophy />}
           title="Leaderboard"
-          subtitle="See rankings"
+          subtitle="Explore top mentors"
           onClick={() => navigate("/leaderboard")}
         />
       </div>

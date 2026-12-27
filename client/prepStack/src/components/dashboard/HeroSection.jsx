@@ -1,20 +1,22 @@
 function HeroSection({ user, children }) {
   const hour = new Date().getHours();
-  let greeting = "Good Evening";
+  let greeting = "Good evening";
 
-  if (hour < 12) greeting = "Good Morning";
-  else if (hour < 18) greeting = "Good Afternoon";
+  if (hour < 12) greeting = "Good morning";
+  else if (hour < 18) greeting = "Good afternoon";
 
   return (
-    <section className="grid grid-cols-12 gap-6 items-center w-full">
-      {/* Reduced from col-span-5 to col-span-4 */}
+    <section className="grid grid-cols-12 gap-6 items-center w-full fade-in">
       <div className="col-span-12 xl:col-span-4">
-        <p className="text-slate-400 text-lg">{greeting},</p>
-        <h1 className="text-4xl xl:text-5xl font-bold mt-1 tracking-tight">
-          {user?.name} 👋
+        <p className="text-[#a8a298] text-[15px] font-medium">{greeting},</p>
+        <h1
+          className="text-3xl xl:text-4xl font-bold mt-1 tracking-tight text-[#f5f2ec]"
+          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+        >
+          {user?.name || "Welcome back"}
         </h1>
-        <p className="text-slate-400 text-[15px] mt-2 leading-relaxed">
-          Let's continue your interview preparation journey!
+        <p className="text-[#888278] text-[14.5px] mt-2 leading-relaxed">
+          Ready for your next mock interview session?
         </p>
       </div>
 

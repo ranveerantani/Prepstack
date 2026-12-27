@@ -15,20 +15,18 @@ function TopStats({
   upcomingInterviewsCount = 0,
 }) {
   return (
-    <div className="glass-card rounded-[24px] h-[100px] w-full grid grid-cols-4 divide-x divide-white/10 shadow-lg overflow-hidden">
+    <div className="glass-card rounded-2xl min-h-[100px] w-full grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#f5f0e8]/[0.08] overflow-hidden">
       <SmallStatCard
         icon={<FaVideo />}
         value={historyCount}
         label="Interviews Completed"
       />
-
       <SmallStatCard
         icon={<FaStar />}
         value={user?.rating > 0 ? user.rating.toFixed(1) : "0.0"}
         label="Average Rating"
+        accent="amber"
       />
-
-      {/* Dynamic 3rd Card: Checks role to render the right stat */}
       {user?.role === "interviewer" ? (
         <SmallStatCard
           icon={<FaClock />}
@@ -42,11 +40,11 @@ function TopStats({
           label="Upcoming Interviews"
         />
       )}
-
       <SmallStatCard
         icon={<FaChartLine />}
         value={`${calculateProfileCompletion(user)}%`}
         label="Profile Complete"
+        accent="sage"
       />
     </div>
   );

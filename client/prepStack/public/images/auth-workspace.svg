@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" fill="none">
+  <defs>
+    <radialGradient id="auth-warm" cx="0.25" cy="0.22" r="0.7">
+      <stop offset="0%" stop-color="#C85A32" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#9E5624" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#141413" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="auth-amber" cx="0.82" cy="0.85" r="0.55">
+      <stop offset="0%" stop-color="#DF9A32" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#141413" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="auth-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#F5F2EC" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="640" height="800" fill="#141413" />
+  <rect width="640" height="800" fill="url(#auth-grid)" />
+  <rect width="640" height="800" fill="url(#auth-warm)" />
+  <rect width="640" height="800" fill="url(#auth-amber)" />
+
+  <!-- Abstract architectural circles -->
+  <circle cx="320" cy="340" r="210" stroke="#F5F2EC" stroke-opacity="0.06" stroke-width="1" />
+  <circle cx="320" cy="340" r="145" stroke="#E07B53" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="6 8" />
+
+  <!-- Stylized desk card stack -->
+  <rect x="130" y="210" width="380" height="240" rx="20" fill="#1D1C19" stroke="#F5F2EC" stroke-opacity="0.1" />
+  <rect x="130" y="210" width="380" height="4" rx="2" fill="#C85A32" fill-opacity="0.85" />
+
+  <!-- Header pills -->
+  <rect x="162" y="242" width="110" height="10" rx="5" fill="#F5F2EC" fill-opacity="0.82" />
+  <rect x="162" y="262" width="170" height="7" rx="3.5" fill="#A8A298" fill-opacity="0.45" />
+  <circle cx="468" cy="254" r="14" fill="#C85A32" fill-opacity="0.2" stroke="#E07B53" stroke-opacity="0.4" />
+  <circle cx="468" cy="254" r="4.5" fill="#E07B53" />
+
+  <!-- Interview checklist rows -->
+  <g transform="translate(162, 300)">
+    <rect width="316" height="36" rx="10" fill="#252320" stroke="#F5F2EC" stroke-opacity="0.06" />
+    <circle cx="20" cy="18" r="7" fill="#34A876" fill-opacity="0.22" />
+    <path d="M16.5 18 L19 20.5 L23.5 15.5" stroke="#52C894" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="38" y="14" width="146" height="8" rx="4" fill="#D4CFC6" fill-opacity="0.7" />
+    <rect x="260" y="14" width="38" height="8" rx="4" fill="#34A876" fill-opacity="0.4" />
+  </g>
+  <g transform="translate(162, 348)">
+    <rect width="316" height="36" rx="10" fill="#252320" stroke="#F5F2EC" stroke-opacity="0.06" />
+    <circle cx="20" cy="18" r="7" fill="#DF9A32" fill-opacity="0.22" />
+    <circle cx="20" cy="18" r="2.8" fill="#F0B452" />
+    <rect x="38" y="14" width="184" height="8" rx="4" fill="#D4CFC6" fill-opacity="0.6" />
+    <rect x="260" y="14" width="38" height="8" rx="4" fill="#DF9A32" fill-opacity="0.4" />
+  </g>
+  <g transform="translate(162, 396)">
+    <rect width="316" height="36" rx="10" fill="#252320" stroke="#F5F2EC" stroke-opacity="0.06" />
+    <circle cx="20" cy="18" r="7" fill="#C85A32" fill-opacity="0.22" />
+    <circle cx="20" cy="18" r="2.8" fill="#E07B53" />
+    <rect x="38" y="14" width="128" height="8" rx="4" fill="#D4CFC6" fill-opacity="0.5" />
+    <rect x="260" y="14" width="38" height="8" rx="4" fill="#C85A32" fill-opacity="0.45" />
+  </g>
+
+  <!-- Subtle avatar cluster -->
+  <g transform="translate(230, 492)">
+    <circle cx="22" cy="22" r="22" fill="#6E3522" stroke="#141413" stroke-width="3" />
+    <circle cx="54" cy="22" r="22" fill="#4D5F56" stroke="#141413" stroke-width="3" />
+    <circle cx="86" cy="22" r="22" fill="#7B5320" stroke="#141413" stroke-width="3" />
+    <circle cx="118" cy="22" r="22" fill="#4F5A62" stroke="#141413" stroke-width="3" />
+    <circle cx="150" cy="22" r="22" fill="#6B423D" stroke="#141413" stroke-width="3" />
+  </g>
+</svg>

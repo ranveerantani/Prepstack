@@ -6,11 +6,12 @@ import {
   FaUser,
   FaEnvelope,
   FaLock,
-  FaPlay,
   FaChevronDown,
   FaUserGraduate,
   FaUserTie,
+  FaArrowLeft,
 } from "react-icons/fa";
+import Logo from "../components/Logo";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -41,10 +42,7 @@ const Signup = () => {
     }
 
     if (formData.role === "interviewer" && !formData.category) {
-      showToast(
-        "Please select a category for your interviewer profile",
-        "error",
-      );
+      showToast("Please select a category for your interviewer profile", "error");
       return;
     }
 
@@ -66,192 +64,204 @@ const Signup = () => {
 
       showToast("Account created successfully! Please log in.", "success");
       navigate("/login");
-    } catch (err) {
+    } catch {
       showToast("Failed to connect to server", "error");
       setIsLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden bg-[#05070D] text-white">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap');
-      `}</style>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#111110] text-[#f5f2ec] relative overflow-hidden">
+      {/* Left editorial visual panel */}
+      <div className="hidden lg:flex relative flex-col justify-between p-12 border-r border-[#f5f0e8]/[0.07] overflow-hidden bg-[#141413]">
+        <img
+          src="/images/auth-workspace.svg"
+          alt="Warm editorial PrepStack workspace illustration"
+          className="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none"
+        />
+        <div className="relative z-10">
+          <Logo />
+        </div>
+        <div className="relative z-10 max-w-md bg-[#141413]/70 backdrop-blur-md p-6 rounded-2xl border border-[#f5f0e8]/[0.08]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#52c894] mb-2">
+            Start Practicing Today
+          </p>
+          <h2
+            className="text-2xl font-bold text-[#f5f2ec] leading-snug mb-2"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Join as a candidate, mentor, or both.
+          </h2>
+          <p className="text-[13.5px] text-[#a8a298] leading-relaxed">
+            Switch between Interviewee and Interviewer roles anytime from your dashboard. Build confidence through structured mock sessions.
+          </p>
+        </div>
+      </div>
 
-      {/* Faint editor-style grid texture */}
-      <div
-        className="absolute inset-0 opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      ></div>
-
-      {/* Ambient glow */}
-      <div className="absolute top-[15%] left-[15%] w-[380px] h-[380px] rounded-full bg-[#27c281] blur-[160px] opacity-20 pointer-events-none"></div>
-      <div className="absolute bottom-[10%] right-[10%] w-[280px] h-[280px] rounded-full bg-[#2F7DFF] blur-[140px] opacity-10 pointer-events-none"></div>
-
-      <div className="w-full max-w-md relative z-10 motion-safe:animate-fade-in">
-        <div className="relative rounded-[28px] border border-white/10 bg-[#0D1526]/90 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.55)] p-8 md:p-10 overflow-hidden">
-          {/* Top accent line */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#27c281] via-[#34d399] to-[#2F7DFF]"></div>
-
-          <div className="flex flex-col h-50 justify-center items-center mb-8">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#27c281] to-[#1e9a66] flex items-center justify-center shadow-lg shadow-[#27c281]/30 ring-1 ring-white/10 mb-4">
-              <FaPlay className="text-white ml-0.5" />
-            </div>
-            <h2
-              className="text-3xl font-semibold tracking-tight"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              Create Account
-            </h2>
-            <p className="text-slate-400 mt-2 text-[15px]">
-              Join PrepStack and start practicing
-            </p>
+      {/* Right form panel */}
+      <div className="flex flex-col justify-center items-center px-6 py-12 relative">
+        <div className="w-full max-w-md fade-in">
+          <div className="mb-8 flex items-center justify-between lg:hidden">
+            <Logo />
           </div>
 
-          <form onSubmit={handleSignup} className="flex flex-col gap-4">
-            <div>
-              <label htmlFor="signup-name" className="sr-only">
-                Full name
-              </label>
-              <div className="group flex items-center gap-3 h-14 px-4 rounded-xl bg-[#05070D]/70 border border-white/10 focus-within:border-[#27c281]/60 focus-within:ring-2 focus-within:ring-[#27c281]/15 transition-all">
-                <FaUser className="text-slate-500 group-focus-within:text-[#27c281] transition-colors shrink-0" />
-                <input
-                  id="signup-name"
-                  type="text"
-                  name="name"
-                  placeholder="Full Name"
-                  className="flex-1 bg-transparent outline-none text-[15px] text-white placeholder-slate-500"
-                  value={formData.name}
-                  onChange={handleChange}
-                />
-              </div>
-            </div>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-[13px] text-[#a8a298] hover:text-[#e07b53] transition-colors mb-6"
+          >
+            <FaArrowLeft className="text-[11px]" /> Back to home
+          </Link>
 
-            <div>
-              <label htmlFor="signup-email" className="sr-only">
-                Email address
-              </label>
-              <div className="group flex items-center gap-3 h-14 px-4 rounded-xl bg-[#05070D]/70 border border-white/10 focus-within:border-[#27c281]/60 focus-within:ring-2 focus-within:ring-[#27c281]/15 transition-all">
-                <FaEnvelope className="text-slate-500 group-focus-within:text-[#27c281] transition-colors shrink-0" />
-                <input
-                  id="signup-email"
-                  type="email"
-                  name="email"
-                  placeholder="Email address"
-                  className="flex-1 bg-transparent outline-none text-[15px] text-white placeholder-slate-500"
-                  value={formData.email}
-                  onChange={handleChange}
-                />
-              </div>
-            </div>
+          <div className="relative rounded-3xl border border-[#f5f0e8]/[0.09] bg-[#1d1c19]/90 backdrop-blur-xl shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-8 md:p-10 overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#34a876] via-[#df9a32] to-[#c85a32]" />
 
-            <div>
-              <label htmlFor="signup-password" className="sr-only">
-                Password
-              </label>
-              <div className="group flex items-center gap-3 h-14 px-4 rounded-xl bg-[#05070D]/70 border border-white/10 focus-within:border-[#27c281]/60 focus-within:ring-2 focus-within:ring-[#27c281]/15 transition-all">
-                <FaLock className="text-slate-500 group-focus-within:text-[#27c281] transition-colors shrink-0" />
-                <input
-                  id="signup-password"
-                  type="password"
-                  name="password"
-                  placeholder="Password"
-                  className="flex-1 bg-transparent outline-none text-[15px] text-white placeholder-slate-500"
-                  value={formData.password}
-                  onChange={handleChange}
-                />
-              </div>
-            </div>
-
-            {/* Role Selection Toggle */}
-            <div className="flex bg-[#05070D]/70 p-1.5 rounded-xl border border-white/10 mt-2 gap-1">
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData({
-                    ...formData,
-                    role: "interviewee",
-                    category: "",
-                  })
-                }
-                className={`flex-1 h-5 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  formData.role === "interviewee"
-                    ? "bg-[#27c281] text-white shadow-md"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
-                }`}
+            <div className="mb-7">
+              <h1
+                className="text-3xl font-bold tracking-tight text-[#f5f2ec]"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                <FaUserGraduate className="text-xs" />
-                Interviewee
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData({ ...formData, role: "interviewer" })
-                }
-                className={`flex-1 h-5 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  formData.role === "interviewer"
-                    ? "bg-[#27c281] text-white shadow-md"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                <FaUserTie className="text-xs" />
-                Interviewer
-              </button>
+                Create account
+              </h1>
+              <p className="text-[#a8a298] mt-1.5 text-[14.5px]">
+                Join PrepStack and sharpen your interview skills
+              </p>
             </div>
 
-            {/* Conditional Category Dropdown for Interviewers */}
-            {formData.role === "interviewer" && (
-              <div className="relative motion-safe:animate-fade-in">
-                <label htmlFor="signup-category" className="sr-only">
-                  Area of expertise
+            <form onSubmit={handleSignup} className="flex flex-col gap-4">
+              <div>
+                <label htmlFor="signup-name" className="block text-[11px] font-semibold uppercase tracking-wider text-[#a8a298] mb-1.5">
+                  Full name
                 </label>
-                <select
-                  id="signup-category"
-                  value={formData.category}
-                  onChange={(e) =>
-                    setFormData({ ...formData, category: e.target.value })
-                  }
-                  className="appearance-none w-full h-14 px-4 pr-12 rounded-xl bg-[#05070D]/70 border border-white/10 text-[15px] text-white outline-none focus:border-[#27c281]/60 focus:ring-2 focus:ring-[#27c281]/15 transition-all cursor-pointer"
-                >
-                  <option value="" className="bg-[#0D1526] text-slate-500">
-                    Select your expertise...
-                  </option>
-                  {CATEGORIES.map((category) => (
-                    <option
-                      key={category}
-                      value={category}
-                      className="bg-[#0D1526]"
-                    >
-                      {category}
-                    </option>
-                  ))}
-                </select>
-                <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none" />
+                <div className="group flex items-center gap-3 h-12 px-4 rounded-xl bg-[#141413] border border-[#f5f0e8]/[0.1] focus-within:border-[#e07b53]/70 focus-within:ring-2 focus-within:ring-[#e07b53]/15 transition-all">
+                  <FaUser className="text-[#888278] group-focus-within:text-[#e07b53] transition-colors shrink-0 text-sm" />
+                  <input
+                    id="signup-name"
+                    type="text"
+                    name="name"
+                    placeholder="Priya Nair"
+                    className="flex-1 bg-transparent outline-none text-[14.5px] text-[#f5f2ec] placeholder-[#6d675f]"
+                    value={formData.name}
+                    onChange={handleChange}
+                  />
+                </div>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-14 rounded-xl bg-gradient-to-r from-[#27c281] to-[#1e9a66] hover:from-[#21a870] hover:to-[#27c281] text-white font-semibold text-[16px] transition-all shadow-[0_0_20px_rgba(39,194,129,0.3)] mt-3 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27c281]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1526]"
-            >
-              {isLoading ? "Creating Account..." : "Sign Up"}
-            </button>
-          </form>
+              <div>
+                <label htmlFor="signup-email" className="block text-[11px] font-semibold uppercase tracking-wider text-[#a8a298] mb-1.5">
+                  Email address
+                </label>
+                <div className="group flex items-center gap-3 h-12 px-4 rounded-xl bg-[#141413] border border-[#f5f0e8]/[0.1] focus-within:border-[#e07b53]/70 focus-within:ring-2 focus-within:ring-[#e07b53]/15 transition-all">
+                  <FaEnvelope className="text-[#888278] group-focus-within:text-[#e07b53] transition-colors shrink-0 text-sm" />
+                  <input
+                    id="signup-email"
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    className="flex-1 bg-transparent outline-none text-[14.5px] text-[#f5f2ec] placeholder-[#6d675f]"
+                    value={formData.email}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
 
-          <p className="text-center text-slate-400 mt-8 text-[15px]">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="text-[#27c281] font-semibold hover:text-[#1e9a66] transition-colors"
-            >
-              Sign in
-            </Link>
-          </p>
+              <div>
+                <label htmlFor="signup-password" className="block text-[11px] font-semibold uppercase tracking-wider text-[#a8a298] mb-1.5">
+                  Password
+                </label>
+                <div className="group flex items-center gap-3 h-12 px-4 rounded-xl bg-[#141413] border border-[#f5f0e8]/[0.1] focus-within:border-[#e07b53]/70 focus-within:ring-2 focus-within:ring-[#e07b53]/15 transition-all">
+                  <FaLock className="text-[#888278] group-focus-within:text-[#e07b53] transition-colors shrink-0 text-sm" />
+                  <input
+                    id="signup-password"
+                    type="password"
+                    name="password"
+                    placeholder="Create a strong password"
+                    className="flex-1 bg-transparent outline-none text-[14.5px] text-[#f5f2ec] placeholder-[#6d675f]"
+                    value={formData.password}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              {/* Role Toggle */}
+              <div>
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#a8a298] mb-1.5">
+                  Primary role
+                </span>
+                <div className="flex bg-[#141413] p-1 rounded-xl border border-[#f5f0e8]/[0.1] gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData({ ...formData, role: "interviewee", category: "" })
+                    }
+                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                      formData.role === "interviewee"
+                        ? "bg-[#b84a24] text-white shadow-sm"
+                        : "text-[#a8a298] hover:text-[#f5f2ec] hover:bg-[#f5f0e8]/[0.04]"
+                    }`}
+                  >
+                    <FaUserGraduate className="text-xs" />
+                    Interviewee
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, role: "interviewer" })}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                      formData.role === "interviewer"
+                        ? "bg-[#b84a24] text-white shadow-sm"
+                        : "text-[#a8a298] hover:text-[#f5f2ec] hover:bg-[#f5f0e8]/[0.04]"
+                    }`}
+                  >
+                    <FaUserTie className="text-xs" />
+                    Interviewer
+                  </button>
+                </div>
+              </div>
+
+              {formData.role === "interviewer" && (
+                <div className="relative fade-in">
+                  <label htmlFor="signup-category" className="block text-[11px] font-semibold uppercase tracking-wider text-[#a8a298] mb-1.5">
+                    Area of expertise
+                  </label>
+                  <select
+                    id="signup-category"
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
+                    className="appearance-none w-full h-12 px-4 pr-10 rounded-xl bg-[#141413] border border-[#f5f0e8]/[0.1] text-[14.5px] text-[#f5f2ec] outline-none focus:border-[#e07b53]/70 focus:ring-2 focus:ring-[#e07b53]/15 transition-all cursor-pointer"
+                  >
+                    <option value="" className="bg-[#1d1c19] text-[#888278]">
+                      Select your expertise...
+                    </option>
+                    {CATEGORIES.map((category) => (
+                      <option key={category} value={category} className="bg-[#1d1c19]">
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                  <FaChevronDown className="absolute right-4 bottom-4 text-[#888278] text-xs pointer-events-none" />
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-12 rounded-xl btn-primary-brand font-semibold text-[15px] mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {isLoading ? "Creating account..." : "Create Account"}
+              </button>
+            </form>
+
+            <p className="text-center text-[#a8a298] mt-7 text-[14px]">
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="text-[#e07b53] font-semibold hover:text-[#ea9573] transition-colors"
+              >
+                Sign in
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { fetchWithAuth } from "../api/api";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardContainer from "../components/dashboard/DashboardContainer";
+import Avatar from "../components/ui/Avatar";
 import { useToast } from "../context/ToastContext";
 import {
   FaCalendarAlt,
@@ -26,7 +27,7 @@ const ReceivedRequests = () => {
     async function getReceiveRequests() {
       try {
         const data = await fetchWithAuth("/interview/received");
-        setRequests(data.requests);
+        setRequests(data.requests || []);
       } catch (err) {
         showToast(err.message, "error");
       }
@@ -40,15 +41,12 @@ const ReceivedRequests = () => {
         method: "PUT",
         body: JSON.stringify({ status }),
       });
-
-      setRequests((prevRequests) =>
-        prevRequests.map((request) =>
-          request._id === interviewId ? { ...request, status } : request,
-        ),
+      setRequests((prev) =>
+        prev.map((r) => (r._id === interviewId ? { ...r, status } : r)),
       );
       showToast(
         `Request ${status} successfully!`,
-        status === "accepted" ? "success" : "error",
+        status === "accepted" ? "success" : "warning",
       );
     } catch (err) {
       showToast(err.message, "error");
@@ -56,7 +54,6 @@ const ReceivedRequests = () => {
   }
 
   function openScheduleForm(interviewId) {
-    // Toggle off if already open, else open it
     if (selectedInterviewId === interviewId) {
       setSelectedInterviewId(null);
     } else {
@@ -76,24 +73,21 @@ const ReceivedRequests = () => {
         `/interview/${selectedInterviewId}/schedule`,
         {
           method: "PUT",
-          body: JSON.stringify({
-            scheduledAt: scheduledDateTime,
-          }),
+          body: JSON.stringify({ scheduledAt: scheduledDateTime }),
         },
       );
 
-      setRequests((prevRequests) =>
-        prevRequests.map((request) =>
-          request._id === selectedInterviewId
+      setRequests((prev) =>
+        prev.map((r) =>
+          r._id === selectedInterviewId
             ? {
-                ...request,
+                ...r,
                 scheduledAt: data.interview.scheduledAt,
                 status: data.interview.status,
               }
-            : request,
+            : r,
         ),
       );
-
       showToast("Interview scheduled successfully!", "success");
       setSelectedInterviewId(null);
       setScheduledDateTime("");
@@ -104,16 +98,9 @@ const ReceivedRequests = () => {
 
   async function handleCancel(interviewId) {
     try {
-      await fetchWithAuth(`/interview/${interviewId}/cancel`, {
-        method: "PUT",
-      });
-
-      setRequests((prevRequests) =>
-        prevRequests.map((request) =>
-          request._id === interviewId
-            ? { ...request, status: "cancelled" }
-            : request,
-        ),
+      await fetchWithAuth(`/interview/${interviewId}/cancel`, { method: "PUT" });
+      setRequests((prev) =>
+        prev.map((r) => (r._id === interviewId ? { ...r, status: "cancelled" } : r)),
       );
       showToast("Interview cancelled.", "success");
     } catch (err) {
@@ -121,37 +108,36 @@ const ReceivedRequests = () => {
     }
   }
 
-  // Dynamic helper for rendering colored status badges
   const getStatusBadge = (status) => {
     switch (status) {
       case "pending":
         return (
-          <span className="text-yellow-400 bg-yellow-500/10 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
+          <span className="text-[#f0b452] bg-[#df9a32]/12 border border-[#df9a32]/25 px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider">
             Pending
           </span>
         );
       case "accepted":
         return (
-          <span className="text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
-            Accepted (Needs Scheduling)
+          <span className="text-[#e07b53] bg-[#c85a32]/14 border border-[#e07b53]/30 px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider">
+            Needs Slot
           </span>
         );
       case "scheduled":
         return (
-          <span className="text-[#27c281] bg-[#27c281]/10 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
+          <span className="text-[#52c894] bg-[#34a876]/12 border border-[#34a876]/25 px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider">
             Scheduled
           </span>
         );
       case "cancelled":
       case "rejected":
         return (
-          <span className="text-red-400 bg-red-500/10 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
+          <span className="text-[#ee7a83] bg-[#d95862]/12 border border-[#d95862]/25 px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider">
             {status}
           </span>
         );
       default:
         return (
-          <span className="text-slate-400 bg-slate-500/10 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
+          <span className="text-[#a8a298] bg-[#f5f0e8]/[0.06] px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider">
             {status}
           </span>
         );
@@ -162,92 +148,79 @@ const ReceivedRequests = () => {
     <DashboardLayout>
       <DashboardContainer>
         <div className="flex flex-col w-full mt-2">
-          {/* Header */}
-          <div className="flex flex-col gap-3 w-full mb-8">
-            <h1 className="text-[36px] font-bold text-white tracking-tight">
-              Received Requests
-            </h1>
-            <p className="text-slate-400 text-[15px]">
-              Manage incoming requests from candidates wanting to interview with
-              you.
+          <div className="flex flex-col gap-1.5 w-full mb-8 fade-in">
+            <h1 className="page-title">Received Requests</h1>
+            <p className="page-subtitle">
+              Manage incoming requests from candidates wanting to interview with you.
             </p>
           </div>
 
           {requests.length === 0 ? (
-            <div className="glass-panel p-16 rounded-3xl text-center text-slate-400 border border-white/5 flex flex-col items-center">
-              <div className="w-20 h-20 bg-[#131d30] rounded-full flex items-center justify-center mb-6 border border-white/10 shadow-inner">
-                <FaEnvelope className="text-3xl text-slate-500" />
-              </div>
-              <h3 className="text-xl text-white font-semibold mb-2">
+            <div className="glass-card p-14 rounded-3xl text-center flex flex-col items-center fade-in">
+              <img
+                src="/images/empty-interviews.svg"
+                alt="No received requests"
+                className="w-44 h-36 object-contain mb-3 opacity-85"
+                loading="lazy"
+              />
+              <h3 className="text-xl text-[#f5f2ec] font-semibold mb-1.5">
                 Inbox Empty
               </h3>
-              <p className="text-[15px]">
-                You don't have any pending interview requests right now.
+              <p className="text-[14px] text-[#a8a298]">
+                You don't have any incoming interview requests right now.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
               {requests.map((request) => (
                 <div
                   key={request._id}
-                  className="glass-card p-6 rounded-3xl border border-white/5 hover:border-white/10 transition-all flex flex-col bg-[#131d30]/60 relative shadow-xl"
+                  className="glass-card p-6 rounded-2xl hover:border-[#e07b53]/30 transition-all flex flex-col hover-lift fade-in"
                 >
-                  {/* Status Badge */}
-                  <div className="absolute top-6 right-6">
-                    {getStatusBadge(request.status)}
-                  </div>
-
-                  {/* Candidate Info */}
-                  <div className="flex items-center gap-4 mb-5">
-                    <img
-                      src={
-                        request.intervieweeId?.profilePicture ||
-                        `https://ui-avatars.com/api/?name=${request.intervieweeId?.name || "C"}&background=202B46&color=fff&rounded=true&size=128`
-                      }
-                      alt=""
-                      className="w-16 h-16 rounded-full object-cover border border-white/10 bg-[#08111f] shadow-md"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = `https://ui-avatars.com/api/?name=${request.intervieweeId?.name || "C"}&background=202B46&color=fff&rounded=true&size=128`;
-                      }}
-                    />
-                    <div>
-                      <h3 className="text-[18px] font-bold text-white leading-tight mb-1">
-                        {request.intervieweeId?.name || "Unknown Candidate"}
-                      </h3>
-                      <p className="text-[13px] text-slate-400 flex items-center gap-1.5">
-                        <FaEnvelope className="text-slate-500" />{" "}
-                        {request.intervieweeId?.email}
-                      </p>
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <Avatar
+                        src={request.intervieweeId?.profilePicture}
+                        name={request.intervieweeId?.name || "Candidate"}
+                        className="w-12 h-12 rounded-full border border-[#f5f0e8]/10"
+                        textClassName="text-sm font-bold"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="text-[16.5px] font-bold text-[#f5f2ec] leading-tight truncate">
+                          {request.intervieweeId?.name || "Unknown Candidate"}
+                        </h3>
+                        <p className="text-[12px] text-[#a8a298] flex items-center gap-1.5 truncate mt-0.5">
+                          <FaEnvelope className="text-[#888278] shrink-0 text-[10px]" />
+                          <span className="truncate">{request.intervieweeId?.email}</span>
+                        </p>
+                      </div>
                     </div>
+                    <div className="shrink-0">{getStatusBadge(request.status)}</div>
                   </div>
 
-                  {/* Details Box */}
-                  <div className="flex flex-col gap-3 mb-6 bg-[#0b1425]/50 p-4 rounded-2xl border border-white/5">
-                    <div className="flex items-center gap-3 text-[14px]">
-                      <div className="w-8 h-8 rounded-lg bg-[#2F7DFF]/10 flex items-center justify-center text-[#4C8EFF]">
-                        <FaUserGraduate />
+                  <div className="flex flex-col gap-3 mb-5 bg-[#141413]/70 p-4 rounded-xl border border-[#f5f0e8]/[0.06]">
+                    <div className="flex items-center gap-3 text-[13.5px]">
+                      <div className="w-8 h-8 rounded-lg bg-[#c85a32]/15 flex items-center justify-center text-[#e07b53] shrink-0">
+                        <FaUserGraduate className="text-sm" />
                       </div>
                       <div>
-                        <p className="text-[11px] text-slate-500 uppercase tracking-wide">
-                          Applying For
+                        <p className="text-[10.5px] text-[#888278] uppercase tracking-wide">
+                          Category
                         </p>
-                        <p className="text-white font-medium">
-                          {request.category}
-                        </p>
+                        <p className="text-[#f5f2ec] font-medium">{request.category}</p>
                       </div>
                     </div>
 
                     {request.scheduledAt ? (
-                      <div className="flex items-center gap-3 text-[14px]">
-                        <div className="w-8 h-8 rounded-lg bg-[#27c281]/10 flex items-center justify-center text-[#27c281]">
-                          <FaCalendarCheck />
+                      <div className="flex items-center gap-3 text-[13.5px]">
+                        <div className="w-8 h-8 rounded-lg bg-[#34a876]/15 flex items-center justify-center text-[#52c894] shrink-0">
+                          <FaCalendarCheck className="text-sm" />
                         </div>
                         <div>
-                          <p className="text-[11px] text-slate-500 uppercase tracking-wide">
+                          <p className="text-[10.5px] text-[#888278] uppercase tracking-wide">
                             Scheduled For
                           </p>
-                          <p className="text-white font-medium">
+                          <p className="text-[#f5f2ec] font-medium">
                             {new Date(request.scheduledAt).toLocaleString([], {
                               dateStyle: "medium",
                               timeStyle: "short",
@@ -256,15 +229,15 @@ const ReceivedRequests = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-3 text-[14px]">
-                        <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-400">
-                          <FaClock />
+                      <div className="flex items-center gap-3 text-[13.5px]">
+                        <div className="w-8 h-8 rounded-lg bg-[#f5f0e8]/[0.05] flex items-center justify-center text-[#a8a298] shrink-0">
+                          <FaClock className="text-sm" />
                         </div>
                         <div>
-                          <p className="text-[11px] text-slate-500 uppercase tracking-wide">
+                          <p className="text-[10.5px] text-[#888278] uppercase tracking-wide">
                             Requested On
                           </p>
-                          <p className="text-slate-300">
+                          <p className="text-[#d4cfc6]">
                             {new Date(request.requestedAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -272,64 +245,60 @@ const ReceivedRequests = () => {
                     )}
                   </div>
 
-                  {/* Action Controls */}
-                  <div className="mt-auto flex flex-col gap-3">
-                    {/* Pending State -> Accept or Reject */}
+                  <div className="mt-auto flex flex-col gap-2.5">
                     {request.status === "pending" && (
-                      <div className="flex gap-3">
+                      <div className="flex gap-2.5">
                         <button
-                          onClick={() =>
-                            handleStatusUpdate(request._id, "accepted")
-                          }
-                          className="flex-1 py-3 rounded-xl bg-[#2F7DFF] hover:bg-[#4C8EFF] text-white font-semibold transition-all shadow-[0_0_15px_rgba(47,125,255,0.2)] flex items-center justify-center gap-2"
+                          type="button"
+                          onClick={() => handleStatusUpdate(request._id, "accepted")}
+                          className="flex-1 py-2.5 rounded-xl btn-primary-brand font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <FaCheck /> Accept
+                          <FaCheck className="text-xs" /> Accept
                         </button>
                         <button
-                          onClick={() =>
-                            handleStatusUpdate(request._id, "rejected")
-                          }
-                          className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-300 hover:text-red-400 font-semibold transition-all flex items-center justify-center gap-2"
+                          type="button"
+                          onClick={() => handleStatusUpdate(request._id, "rejected")}
+                          className="flex-1 py-2.5 rounded-xl bg-[#252320] hover:bg-[#d95862]/15 border border-[#f5f0e8]/[0.1] hover:border-[#d95862]/30 text-[#d4cfc6] hover:text-[#ee7a83] font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <FaTimes /> Reject
+                          <FaTimes className="text-xs" /> Reject
                         </button>
                       </div>
                     )}
 
-                    {/* Accepted State -> Schedule Button */}
                     {request.status === "accepted" &&
                       selectedInterviewId !== request._id && (
                         <button
+                          type="button"
                           onClick={() => openScheduleForm(request._id)}
-                          className="w-full py-3 rounded-xl bg-[#27c281]/20 hover:bg-[#27c281]/30 border border-[#27c281]/30 text-[#27c281] font-semibold transition-all flex items-center justify-center gap-2"
+                          className="w-full py-2.5 rounded-xl bg-[#34a876]/15 hover:bg-[#34a876]/25 border border-[#34a876]/30 text-[#52c894] font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <FaCalendarAlt /> Schedule Interview
+                          <FaCalendarAlt className="text-xs" /> Schedule Interview
                         </button>
                       )}
 
-                    {/* Inline Scheduling Form */}
                     {selectedInterviewId === request._id && (
-                      <div className="flex flex-col gap-3 bg-[#08111f] p-4 rounded-xl border border-white/10 animate-fade-in">
-                        <label className="text-[13px] text-slate-400 font-medium">
+                      <div className="flex flex-col gap-2.5 bg-[#141413] p-4 rounded-xl border border-[#f5f0e8]/[0.1] fade-in">
+                        <label className="text-[12px] text-[#a8a298] font-medium">
                           Select Date & Time
                         </label>
-                        {/* Adding color-scheme dark to make the native picker look better */}
                         <input
                           type="datetime-local"
-                          className="w-full bg-[#131d30] border border-white/10 rounded-lg p-3 text-white outline-none focus:border-[#4F8CFF] [color-scheme:dark]"
+                          className="w-full bg-[#1d1c19] border border-[#f5f0e8]/[0.12] rounded-lg p-2.5 text-sm text-[#f5f2ec] outline-none focus:border-[#e07b53]/70 [color-scheme:dark]"
                           value={scheduledDateTime}
                           onChange={(e) => setScheduledDateTime(e.target.value)}
                         />
-                        <div className="flex gap-2 mt-2">
+                        <div className="flex gap-2 mt-1">
                           <button
-                            onClick={() => openScheduleForm(request._id)} // Toggle close
-                            className="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition-colors text-sm font-medium"
+                            type="button"
+                            onClick={() => openScheduleForm(request._id)}
+                            className="flex-1 py-2 rounded-lg bg-[#252320] hover:bg-[#2c2925] text-[#d4cfc6] transition-colors text-xs font-medium cursor-pointer"
                           >
                             Cancel
                           </button>
                           <button
+                            type="button"
                             onClick={handleScheduleSubmit}
-                            className="flex-1 py-2 rounded-lg bg-[#27c281] hover:bg-[#21a870] text-white font-semibold transition-colors text-sm shadow-[0_0_15px_rgba(39,194,129,0.2)]"
+                            className="flex-1 py-2 rounded-lg bg-[#27825a] hover:bg-[#2d9668] text-white font-semibold transition-colors text-xs cursor-pointer"
                           >
                             Confirm Time
                           </button>
@@ -337,54 +306,44 @@ const ReceivedRequests = () => {
                       </div>
                     )}
 
-                    {/* Scheduled State -> Join or Cancel */}
                     {request.status === "scheduled" &&
                       (() => {
-                        const scheduledTime = new Date(
-                          request.scheduledAt,
-                        ).getTime();
-                        const isPastWindow =
-                          Date.now() > scheduledTime + 30 * 60 * 1000;
+                        const scheduledTime = new Date(request.scheduledAt).getTime();
+                        const isPastWindow = Date.now() > scheduledTime + 30 * 60 * 1000;
 
-                        return (
-                          <div className="flex flex-col gap-3">
-                            {isPastWindow ? (
-                              <button
-                                disabled
-                                className="w-full py-3.5 rounded-xl bg-rose-500/5 border border-rose-500/10 text-rose-400/50 font-medium cursor-not-allowed text-[15px]"
-                              >
-                                Interview Window Expired
-                              </button>
-                            ) : (
-                              <>
-                                <button
-                                  onClick={() =>
-                                    navigate(`/interview-room/${request._id}`)
-                                  }
-                                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#2F7DFF] to-[#1A62DA] hover:from-[#4C8EFF] hover:to-[#2F7DFF] text-white font-semibold transition-all shadow-[0_0_15px_rgba(47,125,255,0.3)] flex items-center justify-center gap-2 text-[15px]"
-                                >
-                                  <FaVideo className="text-lg" /> Join Interview
-                                  Room
-                                </button>
-                                <button
-                                  onClick={() => handleCancel(request._id)}
-                                  className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/5 hover:border-red-500/20 text-slate-400 hover:text-red-400 font-medium transition-all text-sm"
-                                >
-                                  Cancel Scheduled Interview
-                                </button>
-                              </>
-                            )}
-                          </div>
+                        return isPastWindow ? (
+                          <button
+                            type="button"
+                            disabled
+                            className="w-full py-3 rounded-xl bg-[#d95862]/8 border border-[#d95862]/20 text-[#ee7a83]/70 font-medium cursor-not-allowed text-sm"
+                          >
+                            Interview Window Expired
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/interview-room/${request._id}`)}
+                              className="w-full py-3 rounded-xl btn-primary-brand font-semibold flex items-center justify-center gap-2 text-sm cursor-pointer"
+                            >
+                              <FaVideo /> Join Interview Room
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCancel(request._id)}
+                              className="w-full py-2.5 rounded-xl bg-[#252320] hover:bg-[#d95862]/15 border border-[#f5f0e8]/[0.07] hover:border-[#d95862]/30 text-[#a8a298] hover:text-[#ee7a83] font-medium transition-all text-xs cursor-pointer"
+                            >
+                              Cancel Scheduled Interview
+                            </button>
+                          </>
                         );
                       })()}
 
-                    {/* Cancelled/Rejected/Completed State */}
-                    {["cancelled", "rejected", "completed"].includes(
-                      request.status,
-                    ) && (
+                    {["cancelled", "rejected", "completed"].includes(request.status) && (
                       <button
+                        type="button"
                         disabled
-                        className="w-full py-3 rounded-xl bg-white/5 border border-white/5 text-slate-500 font-medium cursor-not-allowed capitalize"
+                        className="w-full py-2.5 rounded-xl bg-[#252320]/60 border border-[#f5f0e8]/[0.06] text-[#888278] font-medium cursor-not-allowed capitalize text-sm"
                       >
                         Interview {request.status}
                       </button>

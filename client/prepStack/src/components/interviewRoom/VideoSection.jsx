@@ -34,12 +34,12 @@ const VideoSection = ({
     <div className="relative w-full">
       {/* ── Main stage: remote participant ── */}
       <div
-        className={`relative w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#121b30] to-[#0a0f1d] border shadow-[0_8px_30px_rgba(0,0,0,0.45)] ${
+        className={`relative w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#23201c] to-[#141413] border shadow-[0_8px_30px_rgba(0,0,0,0.45)] ${
           isExpanded ? "aspect-video" : "aspect-[4/3]"
         } ${
           isSharingScreen
-            ? "border-[#5B8DEF]/40 shadow-[0_0_0_1px_rgba(91,141,239,0.25)]"
-            : "border-white/[0.06]"
+            ? "border-[#e07b53]/50 shadow-[0_0_0_1px_rgba(200,90,50,0.3)]"
+            : "border-[#f5f0e8]/[0.08]"
         }`}
       >
         <video
@@ -50,25 +50,24 @@ const VideoSection = ({
         />
 
         {!remoteConnected && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0a0f1d]/95 px-6 text-center z-10">
-            <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-white/[0.04] border border-white/10">
-              <span className="absolute inset-0 rounded-full border border-[#5B8DEF]/40 animate-iv-pulse-ring" />
-              <FaUser className="text-slate-500 text-xl" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#141413]/95 px-6 text-center z-10">
+            <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-[#f5f0e8]/[0.04] border border-[#f5f0e8]/10">
+              <span className="absolute inset-0 rounded-full border border-[#e07b53]/45 animate-iv-pulse-ring" />
+              <FaUser className="text-[#a8a298] text-xl" />
             </span>
-            <p className="text-[13px] text-slate-500 font-medium leading-snug">
+            <p className="text-[13px] text-[#a8a298] font-medium leading-snug">
               {status || "Waiting for other participant…"}
             </p>
           </div>
         )}
 
-        {/* Remote Camera Off Placeholder (Hides if they are screen sharing!) */}
         {!isRemoteSharingScreen && isRemoteCameraOff && remoteConnected && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#121b30] z-10">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1d1c19] z-10">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-16 h-16 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center">
-                <FaVideoSlash className="text-slate-500 text-2xl" />
+              <div className="w-16 h-16 rounded-full bg-[#f5f0e8]/[0.04] border border-[#f5f0e8]/10 flex items-center justify-center">
+                <FaVideoSlash className="text-[#a8a298] text-2xl" />
               </div>
-              <p className="text-[13px] text-slate-500 font-medium">
+              <p className="text-[13px] text-[#a8a298] font-medium">
                 Camera is off
               </p>
             </div>
@@ -93,7 +92,7 @@ const VideoSection = ({
         </div>
 
         {isSharingScreen && (
-          <div className="absolute top-3 right-10 flex items-center gap-1.5 bg-[#5B8DEF]/90 backdrop-blur-md text-[11px] font-bold text-white px-2.5 py-1 rounded-full shadow-[0_0_12px_rgba(91,141,239,0.5)] z-20">
+          <div className="absolute top-3 right-10 flex items-center gap-1.5 bg-[#b84a24]/90 backdrop-blur-md text-[11px] font-bold text-white px-2.5 py-1 rounded-full shadow-[0_0_12px_rgba(200,90,50,0.45)] z-20">
             <FaDesktop className="text-[10px]" />
             Presenting
           </div>
@@ -104,12 +103,12 @@ const VideoSection = ({
 
       {/* ── PiP: local participant (camera) ── */}
       <div
-        className={`absolute bottom-3 right-3 z-20 min-w-[88px] aspect-video rounded-xl overflow-hidden border shadow-[0_4px_16px_rgba(0,0,0,0.55)] bg-[#0a0f1d] transition-all ${
+        className={`absolute bottom-3 right-3 z-20 min-w-[88px] aspect-video rounded-xl overflow-hidden border shadow-[0_4px_16px_rgba(0,0,0,0.55)] bg-[#141413] transition-all ${
           isExpanded ? "w-[22%] max-w-[220px]" : "w-[30%] max-w-[150px]"
         } ${
           isSharingScreen
-            ? "border-[#5B8DEF]/70 shadow-[0_0_14px_rgba(91,141,239,0.45)]"
-            : "border-white/15"
+            ? "border-[#e07b53]/70 shadow-[0_0_14px_rgba(200,90,50,0.4)]"
+            : "border-[#f5f0e8]/15"
         }`}
       >
         <video
@@ -123,23 +122,23 @@ const VideoSection = ({
         />
 
         {isCameraOff && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#121b30]">
-            <FaVideoSlash className="text-slate-500 text-sm" />
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1d1c19]">
+            <FaVideoSlash className="text-[#a8a298] text-sm" />
           </div>
         )}
 
-        <div className="absolute top-1.5 left-1.5 bg-black/55 backdrop-blur-sm text-[9px] font-semibold text-slate-200 px-1.5 py-0.5 rounded-md">
+        <div className="absolute top-1.5 left-1.5 bg-black/55 backdrop-blur-sm text-[9px] font-semibold text-[#f5f2ec] px-1.5 py-0.5 rounded-md">
           You
         </div>
 
         {isMuted && (
-          <div className="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-[#FB7185]/90 flex items-center justify-center">
+          <div className="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-[#d95862]/90 flex items-center justify-center">
             <FaMicrophoneSlash className="text-white text-[9px]" />
           </div>
         )}
 
         {isSharingScreen && (
-          <div className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 bg-[#5B8DEF]/90 backdrop-blur-sm rounded-md px-1.5 py-0.5">
+          <div className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 bg-[#b84a24]/90 backdrop-blur-sm rounded-md px-1.5 py-0.5">
             <FaDesktop className="text-white text-[7px]" />
             <span className="text-white text-[8px] font-bold leading-none">
               Sharing
@@ -150,7 +149,7 @@ const VideoSection = ({
 
       {/* ── Self preview: the screen YOU are sharing ── */}
       <div
-        className={`absolute bottom-3 left-3 z-20 min-w-[88px] aspect-video rounded-xl overflow-hidden border border-[#5B8DEF]/70 shadow-[0_0_14px_rgba(91,141,239,0.45)] bg-black transition-all ${
+        className={`absolute bottom-3 left-3 z-20 min-w-[88px] aspect-video rounded-xl overflow-hidden border border-[#e07b53]/70 shadow-[0_0_14px_rgba(200,90,50,0.4)] bg-black transition-all ${
           isExpanded ? "w-[22%] max-w-[220px]" : "w-[30%] max-w-[150px]"
         } ${isSharingScreen ? "block" : "hidden"}`}
       >
@@ -161,7 +160,7 @@ const VideoSection = ({
           muted
           className="w-full h-full object-contain"
         />
-        <div className="absolute top-1.5 left-1.5 flex items-center gap-1 bg-[#5B8DEF]/90 backdrop-blur-sm text-[9px] font-bold text-white px-1.5 py-0.5 rounded-md">
+        <div className="absolute top-1.5 left-1.5 flex items-center gap-1 bg-[#b84a24]/90 backdrop-blur-sm text-[9px] font-bold text-white px-1.5 py-0.5 rounded-md">
           <FaDesktop className="text-[7px]" />
           Your Screen
         </div>

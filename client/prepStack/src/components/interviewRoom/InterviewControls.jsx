@@ -21,52 +21,55 @@ const InterviewControls = ({
 }) => {
   return (
     <div className="flex items-center justify-center gap-3 py-4 px-6">
-      <div className="flex items-center gap-2.5 bg-white/[0.03] border border-white/[0.06] rounded-full px-2.5 py-2">
-        {/* Microphone Toggle */}
+      <div className="flex items-center gap-2.5 bg-[#f5f0e8]/[0.04] border border-[#f5f0e8]/[0.08] rounded-full px-2.5 py-2">
         <button
+          type="button"
           onClick={toggleMute}
           title={isMuted ? "Unmute" : "Mute"}
-          className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] transition-all active:scale-90 ${
+          aria-label={isMuted ? "Unmute" : "Mute"}
+          className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] transition-all active:scale-90 cursor-pointer ${
             isMuted
-              ? "bg-[#FB7185]/15 text-[#FB7185] hover:bg-[#FB7185]/25"
-              : "bg-white/[0.06] text-white hover:bg-white/[0.12]"
+              ? "bg-[#d95862]/18 text-[#ee7a83] hover:bg-[#d95862]/28"
+              : "bg-[#f5f0e8]/[0.07] text-[#f5f2ec] hover:bg-[#f5f0e8]/[0.14]"
           }`}
         >
           {isMuted ? <FaMicrophoneSlash /> : <FaMicrophone />}
         </button>
 
-        {/* Camera Toggle */}
         <button
+          type="button"
           onClick={toggleCamera}
           title={isCameraOff ? "Turn camera on" : "Turn camera off"}
-          className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] transition-all active:scale-90 ${
+          aria-label={isCameraOff ? "Turn camera on" : "Turn camera off"}
+          className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] transition-all active:scale-90 cursor-pointer ${
             isCameraOff
-              ? "bg-[#FB7185]/15 text-[#FB7185] hover:bg-[#FB7185]/25"
-              : "bg-white/[0.06] text-white hover:bg-white/[0.12]"
+              ? "bg-[#d95862]/18 text-[#ee7a83] hover:bg-[#d95862]/28"
+              : "bg-[#f5f0e8]/[0.07] text-[#f5f2ec] hover:bg-[#f5f0e8]/[0.14]"
           }`}
         >
           {isCameraOff ? <FaVideoSlash /> : <FaVideo />}
         </button>
 
-        {/* Screen Share Toggle */}
         <button
+          type="button"
           onClick={isSharingScreen ? stopScreenShare : shareScreen}
           title={isSharingScreen ? "Stop sharing" : "Share screen"}
-          className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] transition-all active:scale-90 ${
+          aria-label={isSharingScreen ? "Stop sharing" : "Share screen"}
+          className={`w-11 h-11 rounded-full flex items-center justify-center text-[15px] transition-all active:scale-90 cursor-pointer ${
             isSharingScreen
-              ? "bg-[#5B8DEF]/20 text-[#8FB2FF] hover:bg-[#5B8DEF]/30 shadow-[0_0_14px_rgba(91,141,239,0.35)]"
-              : "bg-white/[0.06] text-white hover:bg-white/[0.12]"
+              ? "bg-[#c85a32]/25 text-[#e07b53] hover:bg-[#c85a32]/35 shadow-[0_0_14px_rgba(200,90,50,0.35)]"
+              : "bg-[#f5f0e8]/[0.07] text-[#f5f2ec] hover:bg-[#f5f0e8]/[0.14]"
           }`}
         >
           {isSharingScreen ? <FaStopCircle /> : <FaDesktop />}
         </button>
       </div>
 
-      {/* End Interview */}
       <button
+        type="button"
         onClick={handleEndInterview}
         title="End interview"
-        className="h-11 px-6 rounded-full bg-[#FB7185] hover:bg-[#f9637e] text-white font-bold text-[13px] flex items-center gap-2 shadow-[0_4px_18px_rgba(251,113,133,0.35)] transition-all active:scale-95"
+        className="h-11 px-6 rounded-full bg-[#c1414b] hover:bg-[#d95862] text-white font-bold text-[13px] flex items-center gap-2 shadow-[0_4px_18px_rgba(193,65,75,0.32)] transition-all active:scale-95 cursor-pointer"
       >
         <FaPhoneSlash className="text-[13px]" /> End
       </button>

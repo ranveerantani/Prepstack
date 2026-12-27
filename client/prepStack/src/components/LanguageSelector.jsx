@@ -82,12 +82,12 @@ function LanguageSelector({ selectedLanguage, onLanguageChange }) {
         onKeyDown={handleTriggerKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className="flex items-center gap-2.5 pl-3 pr-3 py-2 rounded-lg bg-white/[0.05] border border-white/10 hover:bg-white/[0.08] hover:border-white/15 text-[13px] font-medium text-slate-200 transition-all min-w-[172px]"
+        className="flex items-center gap-2.5 pl-3 pr-3 py-2 rounded-lg bg-[#252320] border border-[#f5f0e8]/10 hover:bg-[#2c2925] hover:border-[#f5f0e8]/20 text-[13px] font-medium text-[#e8e3da] transition-all min-w-[172px] cursor-pointer"
       >
-        <FaCode className="text-[#5B8DEF] text-[12px] shrink-0" />
+        <FaCode className="text-[#e07b53] text-[12px] shrink-0" />
         <span className="flex-1 text-left truncate">{selected.label}</span>
         <FaChevronDown
-          className={`text-[10px] text-slate-500 transition-transform duration-200 shrink-0 ${
+          className={`text-[10px] text-[#888278] transition-transform duration-200 shrink-0 ${
             isOpen ? "rotate-180" : ""
           }`}
         />
@@ -97,7 +97,7 @@ function LanguageSelector({ selectedLanguage, onLanguageChange }) {
         <ul
           role="listbox"
           tabIndex={-1}
-          className="absolute left-0 top-[calc(100%+8px)] z-50 min-w-[210px] max-h-72 overflow-y-auto py-1.5 rounded-xl bg-[#101a2e] border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.55)] iv-lang-in"
+          className="absolute left-0 top-[calc(100%+8px)] z-50 min-w-[210px] max-h-72 overflow-y-auto py-1.5 rounded-xl bg-[#1d1c19] border border-[#f5f0e8]/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)] iv-lang-in"
         >
           {LANGUAGES.map((language, index) => {
             const isSelected = language.id === selectedLanguage;
@@ -112,8 +112,8 @@ function LanguageSelector({ selectedLanguage, onLanguageChange }) {
                 onKeyDown={(e) => handleOptionKeyDown(e, index)}
                 className={`flex items-center gap-2.5 px-3 py-2 mx-1.5 rounded-lg text-[13px] cursor-pointer transition-colors outline-none ${
                   isSelected
-                    ? "bg-[#5B8DEF]/15 text-[#8FB2FF] font-semibold"
-                    : "text-slate-300 hover:bg-white/[0.06] focus:bg-white/[0.06]"
+                    ? "bg-[#c85a32]/18 text-[#e07b53] font-semibold"
+                    : "text-[#d4cfc6] hover:bg-[#f5f0e8]/[0.06] focus:bg-[#f5f0e8]/[0.06]"
                 }`}
               >
                 <span className="flex-1 truncate">{language.label}</span>
